@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记忆实验台 · Memory Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#193833;margin:0;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1520px;margin:auto;padding:26px 3.5%}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #ccd6cd}h1{font:700 32px Georgia,SimSun,serif;margin:8px 0}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0 0 8px}
+small,footer,.sub{font-size:13px;color:#4f6c64}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #cbd8cf;border-radius:8px;padding:9px 12px;min-width:0}
+button,select,summary{cursor:pointer}button:hover{border-color:#12836b}button:focus-visible,input:focus,textarea:focus{outline:2px solid #37a78e}
+button:disabled{opacity:.48;cursor:default}.primary{background:#135b50;color:white;border-color:#135b50}.danger{color:#993c26}
+nav{padding:18px 0}.grid{display:grid;grid-template-columns:24% 1fr 29%;gap:16px}
+.panel{background:white;border:1px solid #d8e1d9;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.title{padding:18px 19px;border-bottom:1px solid #e4e9e3}.body{padding:18px}.event{width:100%;border:0;border-radius:0;display:block;text-align:left;padding:16px 18px;border-bottom:1px solid #edf0ea}
+.event.selected{background:#e5f2eb;box-shadow:inset 4px 0 #168169}.event small{display:block;margin-bottom:5px}.event b{margin-right:8px}
+#events,#state{max-height:68vh;overflow:auto}#talk{display:flex;flex-direction:column}
+#messages{min-height:250px;max-height:50vh;overflow:auto;flex:1;padding:20px}
+.msg{margin:0 0 17px;max-width:95%;white-space:pre-line}.msg p{padding:13px;margin:5px 0;background:#edf6f1;border-radius:4px 14px 14px 14px}
+.mine{margin-left:auto;width:fit-content}.mine p{background:#155c50;color:white;border-radius:14px 4px 14px 14px}
+.trace{border-left:2px solid #87c2ad;padding-left:10px;font-size:13px;color:#41655d}
+.composer{padding:16px;border-top:1px solid #dce6de}textarea{resize:vertical;width:100%;margin:12px 0 6px}
+.box{padding:14px;border-left:3px solid #198469;background:#edf6f1;border-radius:8px;margin:0 0 15px}
+.wait{background:#fff4df;border-color:#ca8326}.box .bar{margin-top:12px;justify-content:flex-start}
+details{border-top:1px solid #e4e9e3;padding:14px 0}summary{font-weight:600}.line{padding:8px 0}
+footer{margin-top:18px}dialog{border:1px solid #ccd6cd;border-radius:14px;color:inherit;width:min(460px,94vw);padding:24px}
+dialog::backdrop{background:#152f2c55}dialog label{display:block;margin-top:15px}dialog input,dialog select{display:block;width:100%;margin-top:6px}
+#notice{color:#953c23}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button,#state button{font-size:14px;padding:6px 10px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}#talk{grid-row:1;grid-column:1/-1}#messages{min-height:160px}}
+@media(max-width:650px){main{padding:16px}.grid{display:flex;flex-direction:column}#talk{order:-2}#inspect{order:-1}#events,#state{max-height:none}h1{font-size:27px}button{padding:8px 10px}}
+@media(min-width:1001px) and (max-height:900px){
+main{padding-top:14px}header{padding-bottom:10px}nav{padding:12px 0}
+.title,.body,.event{padding:12px 15px}.box{padding:10px;margin-bottom:10px}
+details{padding:9px 0}#state{max-height:calc(100vh - 270px)}
+.composer{padding:12px}#messages{padding:14px;min-height:180px}}
+</style></head><body><main>
+<header><div><small>MEMORY LAB　 /　个人助手　 /　P1.5</small><h1>记忆实验台</h1>本机模拟 · 无模型调用 · 关闭服务后清空</div>
+<div><small>模拟时间</small><div id="clock"></div></div></header>
+<nav class="bar"><div class="chips"><button class="primary" id="add">＋ 写入记忆</button>
+<select id="topic" aria-label="查看主题"></select></div><div class="chips"><button data-op="advance" data-val="24">＋ 1 天</button><button data-op="advance" data-val="72">＋ 3 天</button><button data-op="advance" data-val="168">＋ 7 天</button><button id="reset">重置示例</button></div></nav>
+<div role="alert" id="notice"></div>
+<div class="grid">
+<section class="panel"><div class="title bar"><h2>记忆时间线</h2><small>最近在前</small></div><div id="events"></div></section>
+<section class="panel" id="talk"><div class="title bar"><h2>助手对话</h2><small>规则查询</small></div><div id="messages" role="log"></div>
+<form class="composer" id="ask"><div class="chips"><button type="button" id="current">问当前安排</button><button type="button" id="past">追问最初记录</button></div>
+<textarea id="question" required maxlength="500" rows="2" placeholder="输入问题，带上事项名称…" aria-label="问题"></textarea>
+<div class="bar"><small>按 Enter 发送</small><button class="primary">发送 ↑</button></div></form></section>
+<section class="panel" id="inspect"><div class="title bar"><h2>记忆内部状态</h2><small id="item"></small></div><div class="body" id="state"></div></section>
+</div><footer>候选提议保留 72 小时，摘要卡片保留 7 天。只推进模拟时间，不会发送通知。撤权后会清空当前对话。</footer>
+<dialog id="edit"><form id="write"><h2>写入记忆</h2><label>事项名称<input required id="name" maxlength="40" placeholder="例如 读书会"></label>
+<label>记录类型<select id="type"><option value="fact">确认安排或直接更正</option><option value="proposed">提议，暂不生效</option><option value="todo">新增待办</option></select></label>
+<label>记录内容<textarea id="text" required maxlength="500" rows="3" placeholder="例如 周日下午三点，城南书房"></textarea></label>
+<div class="bar"><button type="button" id="close">返回</button><button class="primary">保存记录</button></div></form></dialog>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const time=s=>s.slice(0,16).replace('T',' ');
+let data={},active='',busy=false;
+const labels={confirmed:'已确认',completed:'已完成',cancelled:'已取消'};
+function render(){
+ $('clock').textContent=time(data.at);
+ let x=data.items.find(i=>i.name===active)||data.items[0];active=x?.name||'';
+ $('topic').innerHTML=data.items.map(i=>'<option>'+esc(i.name)+'</option>').join('');$('topic').value=active;
+ $('item').textContent=active;
+ $('events').innerHTML=data.items.flatMap(i=>i.events).sort((a,b)=>b.at.localeCompare(a.at)||b.id.localeCompare(a.id,undefined,{numeric:true})).map(e=>
+ '<button class="event '+(e.topic===active?'selected':'')+'" data-name="'+esc(e.topic)+'"><small>'+time(e.at).slice(5)+'　'+esc(e.id)+'</small><b>'+esc(e.topic)+'</b><small>'+esc(e.reason)+'</small>'+esc(e.text)+'</button>').join('')||'暂无记录';
+ if(!x){$('state').textContent='请先写入记忆';return}
+ const c=x.history[0],p=x.pending;
+ $('state').innerHTML=(c?'<div class="box"><h3>L1 · '+labels[c.state]+'　V'+c.revision+'</h3>'+esc(c.text)+'<br><small>来源 '+c.source+'</small></div>':'<p>暂无生效版本</p>')+
+ (p?'<div class="box wait"><h3>待确认 · 剩余 '+(p.expires-data.hour)+' 小时</h3>'+esc(p.text)+'<div class="bar"><button class="primary" data-op="accept">确认提议</button><button data-op="rejected">拒绝</button></div></div>':'')+
+ '<details open><summary>L2 · 摘要卡片</summary><div class="line">'+(x.card?esc(c.text)+'<br><small>核验通过 · '+x.card+'</small>':'当前无有效卡片')+'</div></details>'+
+ '<details><summary>L1 · 版本记录（'+x.history.length+'）</summary>'+x.history.map(h=>'<div class="line">V'+h.revision+' · '+labels[h.state]+' · '+h.source+'<br>'+esc(h.text)+'</div>').join('')+'</details>'+
+ '<details><summary>L0 · 原始记录（'+x.events.length+'）</summary>'+x.events.map(e=>'<div class="line">'+e.id+' · '+esc(e.text)+'</div>').join('')+'</details>'+
+ '<div class="chips"><button id="change">变更</button>'+(c?.state==='confirmed'?'<button data-op="completed">完成</button><button data-op="cancelled">取消事项</button>':'')+'<button class="danger" data-op="revoke">撤权</button></div>';
+ $('change').onclick=()=>edit(active);
+}
+function say(q,r){
+ let ids=[...r.sources,...r.candidate_ids];
+ $('messages').insertAdjacentHTML('beforeend','<div class="msg mine"><p>'+esc(q)+'</p></div><div class="msg"><small>助手 · '+time(data.at)+'</small><p>'+esc(r.answer)+'</p><div class="trace">'+
+ (r.status==='clarify'?'主题匹配有歧义或未命中':(r.cards.length?'L2 卡片有效 · ':'')+'L1 版本核验'+(ids.length?' · L0 来源 '+ids.join('、'):''))+
+ '<br>查询 '+r.ms+' ms · 引用 '+ids.length+' 条 · 模型 0 次</div></div>');
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+async function send(op,text='',name=active){
+ if(busy)return;busy=true;$('notice').textContent='';
+ try{
+ const resp=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,name,text,token:data.token})});
+ const next=await resp.json();if(!resp.ok)throw Error(next.error||'请求未通过');
+ data=next;
+ if(op==='revoke'||op==='reset')$('messages').replaceChildren();
+ if(['fact','todo','proposed'].includes(op)){active=name.trim();$('edit').close()}
+ if(data.reply?.matches.length===1)active=data.reply.matches[0];
+ render();
+ if(data.reply){say(text,data.reply);$('question').value=''}
+ else if(!['read','reset'].includes(op))$('messages').insertAdjacentHTML('beforeend','<p class="sub">'+time(data.at)+' · '+(op==='revoke'?'已撤权':op==='advance'?'模拟时间已推进':esc(name)+' · 状态已更新')+'</p>');
+ }catch(e){$('edit').close();$('notice').textContent=e.message;return}
+ finally{busy=false}
+ if(op==='read'||op==='reset')await send('ask',active+'现在怎么安排？');
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+function edit(name){$('write').reset();$('name').value=name;$('type').value=name?'proposed':'fact';$('edit').showModal()}
+$('add').onclick=()=>edit('');$('close').onclick=()=>$('edit').close();
+$('write').onsubmit=e=>{e.preventDefault();send($('type').value,$('text').value,$('name').value)};
+$('ask').onsubmit=e=>{e.preventDefault();send('ask',$('question').value)};
+$('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('ask').requestSubmit()}};
+$('current').onclick=()=>send('ask',active+'现在怎么安排？');$('past').onclick=()=>send('ask',active+'最初怎么说？');
+$('reset').onclick=()=>{if(confirm('清空本次实验并载入初始示例？')){active='';send('reset')}};
+$('topic').onchange=e=>{active=e.target.value;render()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.name){active=b.dataset.name;render()}
+ let op=b.dataset.op;
+ if(op&&(op!=='revoke'||confirm('撤销本次实验中该事项的访问权限？')))send(op,b.dataset.val);
+});
+send('read');
+</script></body></html>

@@ -32,7 +32,7 @@ def simulate(db, records, tasks):
     return writes, results
 
 
-def run(runs=Path("runs"), reports=Path("reports")):
+def run(runs=Path("runs"), reports=Path("reports/p15")):
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
     output = runs / run_id
     output.mkdir(parents=True)
@@ -49,7 +49,7 @@ def run(runs=Path("runs"), reports=Path("reports")):
     hashes["gold.jsonl"] = gold_hash
     manifest = dict(run_id=run_id, python=python_version(), source_sha256=source_digest(),
                     data_sha256=hashes, channels=Counter(r["channel"] for r in records),
-                    config=dict(seed=0, policy="personal-rules-v1", model=None, prompt=None,
+                    config=dict(seed=0, policy="personal-rules-v2", model=None, prompt=None,
                                 proposal_hours=72, card_hours=168, model_budget=0),
                     model_calls=dict(write=0, query=0, background=0, retries=0))
     write_json(output / "manifest.json", manifest)

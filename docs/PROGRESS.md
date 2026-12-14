@@ -1,5 +1,17 @@
 # 跨会话交接
 
+当前为 P1.5 本地验收，未进入 P2。见 [实验台和设计对照](IMPLEMENTATION.md)。
+
+## 2026-12-14 P1.5 按顺序执行记录
+
+1. 完成 P1 原样快照，17 项测试通过。执行 `git push origin main`，再用 `git ls-remote origin refs/heads/main` 确认远端 [f5c1b35](https://github.com/Alanhzg/memory-lab/commit/f5c1b35647573229bf3609cd6c229fad7b20d083)。保留旧报告 51/60，未将其视为正式冻结。
+2. 独立使用琴、琴课、钢琴课等输入，检查同一处优先匹配最长主题、不同位置分别匹配。修复首次提议尚无生效版本时的查询。三例检查通过。首次新回放 `runs/20261214T075608Z-dd133ac9/`。
+3. 用 `uv run --locked python -m experiments.lab --port 8765` 运行本机实验台。内置浏览器不可用，在 runs 下安装临时 playwright-core 使用 Edge 复测，写入、确认、拒绝、历史、过期、完成、撤权、重置均通过。
+4. 新增 9 项独立测试。执行 `uv run pytest -q` 得 26 通过、0 失败。执行 `uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 得 2/4，见 `runs/20261214T080007Z-794b278c/`。执行 `uv run python -m experiments.personal` 得 60/60，见 `runs/20261214T080029Z-300fa0f3/` 和 [新报告](../reports/p15/personal.md)。已比对 P1 和 P1.5 的三份输入 SHA-256，均相同。已知回归集不能证明泛化。
+5. 更新 README、PLAN 和实现对照表。未接入真实模型、调度或日历，未验证自然语言泛化。下一步是用户交互验收，并单独准备未见事件进行验证。
+
+## P1 历史记录
+
 2026-12-14 修复验收页显示兼容性。增加 UTF-8 BOM、无脚本问答表和 Windows 浏览器入口。执行 `uv run python -m experiments.personal` 生成 `runs/20261214T072428Z-fc2b5b9b/`，结果仍为 51/60。`uv run pytest -q` 通过 17 项，失败 0 项。Edge 截图 reports/preview.png 中文正常。原预览器乱码原因未能复现，待用户核查。
 
 P1 已按 v2.9 场景重做。当前为待人工核查的个人助手回放，尚未冻结。打开 [小林的十一月](../reports/personal.html) 或 [逐题报告](../reports/personal.md)。
@@ -8,6 +20,7 @@ P1 已按 v2.9 场景重做。当前为待人工核查的个人助手回放，�
 |---|---|---|
 | P0 离线纵向验证 | 已完成 | 8 项通过，0 项失败。合成月报 K=2 覆盖 2/4，K=4 覆盖 4/4 |
 | P1 个人助手基线 | 待验收，未冻结 | 17 项测试通过，60 次场景检查中 51 次通过，9 次失败 |
+| P1.5 交互实验台 | 已实现，待验收 | 26 项通过，已知 60 次回放通过 |
 | P2 分层补证 | 待开始 | — |
 | P3 轻量决策 | 待开始 | — |
 | P4 双向 RSI | 待开始 | — |

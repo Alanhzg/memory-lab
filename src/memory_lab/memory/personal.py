@@ -39,6 +39,15 @@ def clock(row):
     return int(datetime.fromisoformat(row["at"]).timestamp() // 3600)
 
 
+def match_topics(query, names):
+    """Match longest literal at each position. Keep separate mentions in query order."""
+    keys = sorted(filter(None, names), key=lambda name: (-len(name), name))
+    if not keys:
+        return []
+    matches = re.finditer("|".join(map(re.escape, keys)), query)
+    return list(dict.fromkeys(m.group() for m in matches))
+
+
 class Diary:
     def __init__(self, db):
         self.db = db
@@ -46,9 +55,9 @@ class Diary:
         self.blocked = set()
         ingest(db, [])
 
-    def apply(self, row):
+    def apply(self, row, *, manual=None):
         db, item, now = self.db, row["topic"], clock(row)
-        action, signal = classify(row)
+        action, signal = (manual, "手动操作") if manual else classify(row)
         thread = self.threads.setdefault(item, [])
         if action == "revoke":
             self.blocked.add(item)
@@ -58,11 +67,13 @@ class Diary:
             return {"action": action, "id": row["id"]}
         if item in self.blocked:
             return {"action": "blocked", "id": row["id"]}
+        current = revisions(db, SCOPE, item)
+        if action in ("completed", "cancelled") and (not current or current[0]["state"] != "confirmed"):
+            raise ValueError("请先选择一条生效中的事项")
         ingest(db, [{**SCOPE, **row, "version": 1}])
         if action == "archive":
             thread.append(dict(row, reason=LABEL[action], revision=None))
             return dict(id=row["id"], action=action)
-        current = revisions(db, SCOPE, item)
         base = current[0]["revision"] if current else 0
         state = action if action in ("proposed", "rejected", "completed", "cancelled") else "confirmed"
         transition(db, SCOPE, item, state, row["id"], 1, base=base, now=now)
@@ -76,7 +87,7 @@ class Diary:
     def ask(self, task):
         query, now = task["query"], clock(task)
         history = bool(re.search("原来|最早|最初|之前|最开始", query))
-        topics = [name for name in self.threads if name in query]
+        topics = match_topics(query, self.threads)
         result = dict(task_id=task["task_id"], sources=[], candidate_ids=[], cards=[],
                       states=[], timeline=[], answer="", status="missing", matches=topics,
                       missing_count=0)
@@ -88,6 +99,13 @@ class Diary:
         for item in topics:
             rows = revisions(self.db, SCOPE, item, history=history)
             if not rows:
+                proposal = pending(self.db, SCOPE, item, now)
+                if proposal and not history:
+                    result["candidate_ids"].append(proposal["source"])
+                    result["status"] = "proposed"
+                    result["timeline"].extend(self.threads[item])
+                    answers.append(f'{item} 尚未确认。提议内容：{proposal["text"]}')
+                    continue
                 result["missing_count"] += 1
                 answers.append(f"{item}：没有可用的授权记录。")
                 continue

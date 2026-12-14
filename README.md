@@ -1,6 +1,12 @@
 # Memory Lab · 个人助手记忆实验
 
-## P1 验收入口
+## P1.5 交互实验台
+
+在项目根目录双击 `启动记忆实验台.cmd`，或执行 `uv run --locked python -m experiments.lab --open`。服务只在本机运行，保持命令窗口打开，按 Ctrl+C 关闭并清空临时数据库。用合成内容体验确认、拒绝、追问、推进时间与撤权。提问需带事项名称。
+
+[实验台截图](reports/lab.png) · [验收步骤与实现对照](docs/IMPLEMENTATION.md) · [新回归报告](reports/p15/personal.md) · [执行记录](docs/PROGRESS.md)
+
+## P1 原始验收入口
 
 Windows 下在文件资源管理器中双击 `reports\打开验收报告.cmd`，即可用 Edge 查看报告。编辑器若显示 HTML 源码，请使用此入口。[查看浏览器截图](reports/preview.png)
 
@@ -17,7 +23,7 @@ uv run pytest -q
 uv run python -m experiments.personal
 ```
 
-每次回放都会新增 runs 下的独立目录并刷新 personal.html 和 personal.md。manifest.json 保存输入哈希和配置，writes.jsonl 记录写入决策，trace.jsonl 记录提问当时的版本和引用，metrics.json 和 failures.jsonl 用于独立评分。评分器在回放结束后才读取 gold.jsonl。仅将合成数据用于此报告，勿替换为个人原始记录。
+新回放会新增 runs 下的独立目录并刷新 reports/p15/personal.html 和 personal.md，原 P1 报告保留在 reports 根目录。manifest.json 保存输入哈希和配置，writes.jsonl 记录写入决策，trace.jsonl 记录提问当时的版本和引用，metrics.json 和 failures.jsonl 用于独立评分。评分器在回放结束后才读取 gold.jsonl。仅将合成数据用于此报告，勿替换为个人原始记录。
 
 语音使用合成转写，记录提供会话主题。规则按题目和主题的字面匹配返回带出处的记录。当前只支持每个事项一个未决提议，有效期 72 小时，摘要卡片有效期 7 天。历史问题以最初版本为目标。没有接入真实日历、语音识别、模型或通知服务。结果不能代表自然语言回答准确率。所有回放新建 SQLite，未迁移早期实验库。
 
