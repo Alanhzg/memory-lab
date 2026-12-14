@@ -1,0 +1,10 @@
+{
+  "strategy": "distinct_terms_v1",
+  "top_k": 3,
+  "budget": 128,
+  "unit": "characters",
+  "tokenizer": "unicode",
+  "model": null,
+  "seed": 0,
+  "prompt": "按进展、时间、风险、原话整理月报，逐项引用证据 ID。无依据时注明材料未说明。"
+}

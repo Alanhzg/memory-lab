@@ -1,6 +1,46 @@
 # Memory Lab · 个人助手记忆实验
 
-P0 已跑通合成月报的离线检索和独立评分。进度与实测路径见 [交接记录](docs/PROGRESS.md)。
+## P1 验收入口
+
+Windows 下在文件资源管理器中双击 `reports\打开验收报告.cmd`，即可用 Edge 查看报告。编辑器若显示 HTML 源码，请使用此入口。[查看浏览器截图](reports/preview.png)
+
+在浏览器中打开 [小林的十一月](reports/personal.html)，无需联网。也可直接阅读 [60 道题的期望和实际结果](reports/personal.md)。
+
+1. 默认打开 11 月 2 日的聚餐。确认六点仍生效，七点只是提议。搜索「聚餐」，依次查看 11 月 3 日确认七点、提议八点和次日拒绝改动后发生了什么。
+2. 点击「只看失败」。在运动课问题下对照正确来源、实际返回与系统匹配的主题。点击「每日原始记录」查看输入侧档案。这里会保留历史合成样本，包括后来撤权的内容，仅用于离线核查。
+3. 点击「怎么看结果」查看九类检查。一次通过要求状态、引用、未决提议和标注的关键内容符合要求，多余的无关缺失提示也会判错。
+
+```powershell
+$env:PYTHONUTF8 = "1"
+uv sync --locked
+uv run pytest -q
+uv run python -m experiments.personal
+```
+
+每次回放都会新增 runs 下的独立目录并刷新 personal.html 和 personal.md。manifest.json 保存输入哈希和配置，writes.jsonl 记录写入决策，trace.jsonl 记录提问当时的版本和引用，metrics.json 和 failures.jsonl 用于独立评分。评分器在回放结束后才读取 gold.jsonl。仅将合成数据用于此报告，勿替换为个人原始记录。
+
+语音使用合成转写，记录提供会话主题。规则按题目和主题的字面匹配返回带出处的记录。当前只支持每个事项一个未决提议，有效期 72 小时，摘要卡片有效期 7 天。历史问题以最初版本为目标。没有接入真实日历、语音识别、模型或通知服务。结果不能代表自然语言回答准确率。所有回放新建 SQLite，未迁移早期实验库。
+
+## 早期月报开发样例
+
+本地用浏览器打开 [逐题验收页](reports/baseline.html)，无需启动服务。也可直接看 [Markdown 报告](reports/baseline.md) 和 [交接记录](docs/PROGRESS.md)。
+
+1. 查看事项状态表，确认卡片过期后仍可读取已确认的事项，取消后旧卡片失效，撤权后历史也不可见。
+2. 展开 B01，核对同分时 ID 排序如何影响风险证据。勾选「只看遗漏任务」，打开 B04，对比被截断的进展和未被召回的风险。
+3. 取消筛选，核对 B02 的首次会议原话、B03 无风险证据时的分母和 B05 单条记录覆盖多个字段的情况。
+
+在项目根目录复现，命令会新增独立运行目录并刷新两份报告。
+
+```powershell
+$env:PYTHONUTF8 = "1"
+uv sync --locked
+uv run pytest -q
+uv run python -m experiments.baseline
+```
+
+P1 使用 data/baseline 的 30 个合成项目，P0 开发样例仍在 data/fixtures。配置见 configs/baseline.json。运行时对照 configs/baseline.lock.json 检查材料、任务、标准答案和配置的 SHA-256，不一致时停止发布报告。仅评分器读取标准答案。HTML 展示合成原文，勿将私有数据放入此目录。
+
+在 runs 下对应的 trace.jsonl 中，candidates 记录候选与分数，selected_ids 为 Top-K，context_ids 为字符预算内的证据，sent_ids 为实际发送的记录。离线时 sent_ids 为空，used_ids、cited_ids 和模型延迟均为 null。上下文按排名顺序装入，到首条超预算记录即停。模型及分词器可通过 replay 的 model、tokenizer 参数注入，名称和单位须与配置一致。
 
 ## 复现 P0
 

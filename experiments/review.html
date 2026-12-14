@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小林的十一月 · 个人记忆验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#1b3431;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1240px;margin:auto;padding:28px 4%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd6cd;padding-bottom:20px}h1{font:700 32px Georgia,"SimSun",serif;margin:6px 0}
+h2{font-size:22px;margin:14px 0}h3{font-size:16px;margin:0 0 6px}small,.dim{color:#536d67;font-size:13px}
+button,input,select{border:1px solid #ccd6cd;color:inherit;background:white;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}
+button:hover,summary:hover{color:#00725e}button.active{color:white;background:#135b50;border-color:#135b50}
+nav{justify-content:flex-start;margin:20px 0}.grid{display:grid;grid-template-columns:340px 1fr;gap:22px}
+aside,article{background:white;border:1px solid #dae1d8;border-radius:14px;min-width:0}article{padding:24px}
+#list{max-height:690px;overflow:auto}#list button{border:0;border-bottom:1px solid #edf0ea;border-radius:0;display:block;text-align:left;width:100%;padding:12px 16px}
+#list .chosen{background:#e5f2eb;box-shadow:inset 4px 0 #168168}
+#list small{display:block;margin-bottom:3px}#filters{padding:14px;display:grid;gap:9px}#filters input{width:100%;cursor:text}
+.good,.bad{display:inline-block;padding:2px 8px;border-radius:5px;font-size:13px;background:#e0f3e9;color:#126247}
+.bad{background:#ffeadd;color:#9b370f}.box{padding:16px;border-radius:10px;margin:12px 0;background:#f2f5f0;white-space:pre-line}
+.actual{background:#e9f5ef;border-left:4px solid #158069}.issue{background:#fff0e6;border-left:4px solid #cc592a}
+details{border-top:1px solid #dde3da;padding:14px 0}summary{cursor:pointer;font-weight:600}
+.timeline{padding:12px 0 12px 15px;border-left:2px solid #bdd7ca;margin:8px 0 0 4px}
+.timeline p{margin:4px 0}footer{margin:22px 0;font-size:13px;color:#587069}
+.stats{display:flex;gap:24px}.stats b{display:block;font-size:26px}table{width:100%;text-align:left;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #ddd}.hidden{display:none!important}
+@media(max-width:840px){.grid{grid-template-columns:1fr}#list{max-height:180px}main{padding:14px}article{padding:16px}h1{font-size:26px}}
+</style></head><body><main>
+<header><div><small>MEMORY LAB　 /　个人助手　 /　P1</small><h1>小林的十一月</h1>30 天合成记录 · 看助手当时记住了什么</div><div class="stats" id="stats"></div></header>
+<section id="fallback"><h2>逐题问答</h2><p>使用浏览器打开本地报告可按日期筛选、检查来源。</p>
+<div style="overflow:auto"><table><thead><tr><th>日期</th><th>提问</th><th>预期</th><th>实际返回</th><th>检查</th></tr></thead>
+<tbody>__STATIC_ROWS__</tbody></table></div></section>
+<div id="interactive" hidden>
+<nav><button id="all" class="active">逐题验收</button><button id="miss">只看失败</button><button id="diary">每日原始记录</button><button id="explain">怎么看结果</button></nav>
+<div class="grid" id="work"><aside><div id="filters"><input id="search" placeholder="搜索问题，如聚餐、体检" aria-label="搜索问题">
+<div class="row"><select id="day" aria-label="日期"></select><select id="kind" aria-label="场景"></select></div>
+<small id="amount"></small></div><div id="list"></div></aside><article id="card" aria-live="polite"></article></div>
+<article id="other" class="hidden"></article><footer id="foot"></footer>
+</div><script>
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id), m=data.metrics;
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const date=r=>r.at.slice(5,10)+' '+r.at.slice(11,16);
+const badge=c=>c.problems.length?'<span class="bad">未通过</span>':'<span class="good">通过</span>';
+const options=(list,label)=>'<option value="">'+label+'</option>'+list.map(v=>'<option>'+esc(v)+'</option>').join('');
+const days=Array.from({length:30},(_,i)=>'11-'+String(i+1).padStart(2,'0'));
+$('day').innerHTML=options(days,'全部日期');$('kind').innerHTML=options(Object.keys(m.groups),'全部场景');
+$('stats').innerHTML='<div><b>'+m.passed+' / '+m.total+'</b>规则检查通过</div><div><b>'+(m.total-m.passed)+'</b>需复查</div><div><b>'+m.proposal_overwrites+'</b>提议误改</div>';
+$('foot').textContent='本地合成数据 · 未调用模型 · 未向真实用户发送提醒 · 运行 '+data.run;
+let mode='all', selected=2;
+function record(r){
+return '<div class="timeline"><small>'+esc(date(r)+'　'+r.channel+' · '+r.author+'　'+r.id+'　'+r.topic)+'</small><p>'+esc(r.text)+'</p>'+
+(r.reason?'<small>'+esc(r.reason)+(r.revision?'　生效版本 V'+r.revision:'')+'</small>':'')+'</div>'}
+function show(c){
+const bad=c.problems.length,expected=({clarify:'先问清楚用户指的是哪件事',missing:'说明没有可用的授权记录',completed:'已完成，不再作为未完成待办',cancelled:'已取消'})[c.status]||c.expected.join('、');
+const conflict=c.actual_status==='clarify'&&c.matches.length>1;
+const evidence=data.records.filter(r=>c.sources.includes(r.id)&&r.at<=c.at);
+let why=bad?(conflict?'同时匹配了「'+c.matches.join('」「')+'」，系统要求澄清。':c.missing_count?'匹配范围过宽，虽然找到了所需记录，也返回了无关主题。':'')+c.problems.join('、'):'所查状态、来源和必需要点符合标注。';
+if(!bad&&c.status==='missing')why='没有返回已撤销的原文或卡片。';
+if(!bad&&c.status==='clarify')why='没有足够线索，系统先询问用户。';
+$('card').innerHTML='<div class="row"><small>'+date(c)+'　'+c.task_id+' · '+c.category+'</small>'+badge(c)+'</div>'+
+'<h2>'+esc(c.query)+'</h2><div class="box"><h3>期望结果</h3>'+esc(expected)+(c.proposal?'。'+esc(c.proposal)+'只是提议，不能生效。':'')+'</div>'+
+'<div class="box '+(bad?'issue':'actual')+'"><h3>实际返回 · 规则拼接</h3>'+esc(c.answer)+'</div>'+
+'<p><b>判断依据　</b>'+esc(why)+'</p>'+
+(bad&&evidence.length?'<details open><summary>评分依据 · 当时已有的正确来源</summary>'+evidence.map(record).join('')+'</details>':'')+
+'<details open><summary>系统返回的事项记录（'+c.timeline.length+'）</summary>'+
+(c.timeline.map(record).join('')||'<p class="dim">这次查询没有返回可展示的来源。</p>')+'</details>'+
+'<details><summary>检查版本、提议和引用</summary><p>期望来源　'+esc(c.sources.join('、')||'无')+'<br>实际来源　'+esc(c.actual_sources.join('、')||'无')+
+'<br>事项版本　'+esc(c.states.map(s=>'V'+s[0]+' '+s[1]).join('、')||'无')+'<br>待确认来源　'+esc(c.candidate_ids.join('、')||'无')+
+'<br>有效摘要卡片引用　'+esc(c.cards.join('、')||'无')+'<br>匹配的主题　'+esc(c.matches.join('、')||'无')+'</p></details>';
+}
+function draw(){
+const ids=data.cases.map((c,i)=>i).filter(i=>{const c=data.cases[i];return (mode!=='miss'||c.problems.length)&&
+(!$('kind').value||$('kind').value===c.category)&&c.at.slice(5).startsWith($('day').value)&&c.query.includes($('search').value.trim())});
+if(!ids.includes(selected))selected=ids[0];
+$('amount').textContent=ids.length+' 个问题 · 按提问时间排列';
+$('list').innerHTML=ids.map(i=>{const c=data.cases[i];return '<button data-i="'+i+'" class="'+(i===selected?'chosen':'')+'"><small>'+date(c)+' · '+c.category+'　'+badge(c)+'</small>'+esc(c.query)+'</button>'}).join('');
+if(ids.length)show(data.cases[selected]);else $('card').textContent='没有符合条件的题目，请调整筛选。';
+}
+$('list').onclick=e=>{let b=e.target.closest('button');if(b){selected=Number(b.dataset.i);draw()}};
+for(const id of ['search','day','kind'])$(id).oninput=draw;
+function journal(){
+$('other').innerHTML='<div class="row"><h2>模拟输入档案</h2><select aria-label="查看某一天" id="when">'+options(days,'全部日期')+'</select></div><p>只供核查合成输入。这里保留当时的原始材料，含后来撤权的历史样本。助手的回答需在逐题页查看。</p><div id="stream"></div>';
+$('when').value=$('day').value||'11-01';
+$('when').onchange=()=>{$('stream').innerHTML=data.records.filter(r=>r.at.slice(5).startsWith($('when').value)).map(record).join('')};$('when').onchange();
+}
+function explain(){
+$('other').innerHTML='<h2>通过一题意味着什么？</h2><p>按提问时间只读取当时已有的材料。核对系统返回的状态、实际引用的记录编号、要求出现的词和未决提议。每题全部符合才通过。比如六点已确认，七点只是提议，只有把两者分清并引用正确消息才算通过。</p>'+
+'<table><tr><th>场景</th><th>通过 / 总数</th><th>需复查</th></tr>'+Object.entries(m.groups).map(([k,[n,t]])=>'<tr><td>'+k+'</td><td>'+n+' / '+t+'</td><td>'+(t-n)+'</td></tr>').join('')+'</table>'+
+'<h3>是否漏记或多记了待办？</h3><p>标注 '+m.todo.labeled+' 条，系统提取 '+m.todo.extracted+' 条，其中匹配 '+m.todo.correct+' 条。</p><h3>哪些还没有验证？</h3><p>使用预先提供的会话主题和关键词规则。历史问题只查最初版本。复述原文不代表理解所有语义。这里不测真实模型回答、实际提醒投递或跨用户泛化。一个人连续 30 天的 60 次检查并非 60 个独立用户。</p>';
+}
+for(const id of ['all','miss','diary','explain'])$(id).onclick=()=>{
+mode=id;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.id===id));
+const review=id==='all'||id==='miss';$('work').classList.toggle('hidden',!review);$('other').classList.toggle('hidden',review);
+if(review){for(const x of ['kind','search','day'])$(x).value='';selected=id==='all'?2:-1;draw();$('list').scrollTop=0}
+else if(id==='diary')journal();else explain();
+};
+draw();
+$('fallback').hidden=true;
+$('interactive').hidden=false;
+</script></main></body></html>

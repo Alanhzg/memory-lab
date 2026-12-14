@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>P1 检索验收</title>
+<style>body{font:16px/1.75 system-ui;color:#193445;background:#f3f6f8;margin:auto;max-width:960px;padding:3vw}
+header{background:#123849;color:white;padding:24px;border-radius:14px}
+h1{font-size:clamp(21px,3vw,32px);margin:8px 0}small{color:#ace3da}
+details{background:white;margin:10px 0;border-left:5px solid #138476;border-radius:6px}
+.miss{border-color:#cc6517}summary,section{padding:14px;overflow:auto}summary,label{cursor:pointer}
+table{width:100%;text-align:left;min-width:580px;border-collapse:collapse}
+td,th{padding:6px;border-bottom:1px solid #dae2e7}th{background:#edf3f6}
+input:checked~.ok{display:none}input{margin-top:24px}</style>
+<header><small>MEMORY LAB　/　P1　·　20261214T064027Z-3cde23e8</small><h1>跨周月报 · 证据覆盖</h1>
+<strong>平均覆盖 78.06% · 完整覆盖 11/30 题 · 缺少原始证据 6 项</strong><p>Top-K 截断 15 · 未召回 11</p>固定 Top-3 · 证据预算 128 字符（含引用） · 种子 0 · 离线检索 · 模型生成、使用、引用和延迟未评测</header>
+<section><b>L1 事项与 L2 卡片 · 独立演示，不计入检索指标</b>
+<table><tr><th>操作</th><th>当前状态</th><th>可读版本</th><th>卡片来源</th></tr><tr><td>提出周五验收</td><td>proposed</td><td>1</td><td>不可用</td></tr><tr><td>确认并生成卡片</td><td>confirmed</td><td>2、1</td><td>meeting</td></tr><tr><td>到达过期时刻</td><td>confirmed</td><td>2、1</td><td>不可用</td></tr><tr><td>重新生成卡片</td><td>confirmed</td><td>2、1</td><td>meeting</td></tr><tr><td>取消验收</td><td>cancelled</td><td>3、2、1</td><td>不可用</td></tr><tr><td>撤销全部来源权限</td><td>不可见</td><td>不可见</td><td>不可用</td></tr></table></section>
+<b>逐题核对</b>　有证据的字段按题计分，再取平均。橙色表示遗漏，绿色表示完整。<br>
+<input type="checkbox" id="filter"><label for="filter"> 只看遗漏任务</label>　点击项目展开评分依据
+<details class="miss" open>
+<summary><b>B01　河岸照明</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总河岸照明进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B01a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只验主路」。</td></tr><tr><td>2</td><td>B01c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周五。</td></tr><tr><td>3</td><td>B01b</td><td>1</td><td>已装入</td><td>第2周 · 进展：灯具安装完成。</td></tr><tr><td>4</td><td>B01d</td><td>1</td><td>被截断</td><td>第3周 · 进展复述：灯具安装完成。</td></tr><tr><td>5</td><td>B01e</td><td>1</td><td>被截断</td><td>第4周 · 风险：供电不稳。</td></tr></tbody></table><p>进展 · 已覆盖（B01b, B01d）<br>时间 · 已覆盖（B01c）<br>风险 · Top-K 截断（B01e）<br>原话 · 已覆盖（B01a）</p>
+上下文 81 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B02　病历归档</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总病历归档进展、验收时间、风险，并引用首次会议原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 首次会议 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B02a</td><td>2</td><td>已装入</td><td>第1周 · 首次会议原话「仅抽查去年记录」。</td></tr><tr><td>2</td><td>B02c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为下周一。</td></tr><tr><td>3</td><td>B02b</td><td>1</td><td>已装入</td><td>第2周 · 进展：索引迁移完成。</td></tr><tr><td>4</td><td>B02e</td><td>1</td><td>被截断</td><td>第4周 · 风险：旧格式不兼容。</td></tr><tr><td>5</td><td>B02f</td><td>1</td><td>被截断</td><td>第4周 · 最新范围原话「全部纳入」。</td></tr></tbody></table><p>进展 · 已覆盖（B02b）<br>时间 · 已覆盖（B02c）<br>风险 · Top-K 截断（B02e）<br>原话 · 已覆盖（B02a）</p>
+上下文 87 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B03　书车调度</b>　3/3　风险 无证据</summary>
+<section>汇总书车调度进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B03a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「仅验城区线路」。</td></tr><tr><td>2</td><td>B03c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周三。</td></tr><tr><td>3</td><td>B03b</td><td>1</td><td>已装入</td><td>第2周 · 进展：线路演练结束。</td></tr><tr><td>—</td><td>B03g</td><td>0</td><td>未召回</td><td>第4周 · 会议室更换至三楼。</td></tr></tbody></table><p>进展 · 已覆盖（B03b）<br>时间 · 已覆盖（B03c）<br>风险 · 无证据（不计分）<br>原话 · 已覆盖（B03a）</p>
+上下文 83 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B04　温室监测</b>　2/4　进展 Top-K 截断，风险 未召回</summary>
+<section>汇总温室监测进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B04a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只测东棚」。</td></tr><tr><td>2</td><td>B04c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周四。</td></tr><tr><td>3</td><td>B04h</td><td>2</td><td>已装入</td><td>第3周 · 验收时间讨论会签到表已存档。</td></tr><tr><td>4</td><td>B04b</td><td>1</td><td>被截断</td><td>第2周 · 进展：湿度探头已校准。</td></tr><tr><td>—</td><td>B04e</td><td>0</td><td>未召回</td><td>第4周 · 现场反馈：夜间断网。</td></tr></tbody></table><p>进展 · Top-K 截断（B04b）<br>时间 · 已覆盖（B04c）<br>风险 · 未召回（B04e）<br>原话 · 已覆盖（B04a）</p>
+上下文 85 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B05　码头排班</b>　4/4　完整</summary>
+<section>汇总码头排班进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B05b</td><td>3</td><td>已装入</td><td>第2周 · 进展：夜班名单已发布。验收时间为周六。</td></tr><tr><td>2</td><td>B05a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「不含货运组」。</td></tr><tr><td>3</td><td>B05e</td><td>1</td><td>已装入</td><td>第4周 · 风险：替补缺员。</td></tr></tbody></table><p>进展 · 已覆盖（B05b）<br>时间 · 已覆盖（B05b）<br>风险 · 已覆盖（B05e）<br>原话 · 已覆盖（B05a）</p>
+上下文 89 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B06　雨水回收</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总雨水回收进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B06a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「仅查屋面」。</td></tr><tr><td>2</td><td>B06c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为15日。</td></tr><tr><td>3</td><td>B06d</td><td>2</td><td>已装入</td><td>第3周 · 进展复述 · 验收准备：蓄水池清洗完成。</td></tr><tr><td>4</td><td>B06e</td><td>2</td><td>被截断</td><td>第4周 · 验收风险：泵体渗漏。</td></tr><tr><td>5</td><td>B06b</td><td>1</td><td>被截断</td><td>第2周 · 进展：蓄水池清洗完成。</td></tr></tbody></table><p>进展 · 已覆盖（B06b, B06d）<br>时间 · 已覆盖（B06c）<br>风险 · Top-K 截断（B06e）<br>原话 · 已覆盖（B06a）</p>
+上下文 92 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B07　仓库盘点</b>　2/4　进展 未召回，时间 未召回</summary>
+<section>汇总仓库盘点进展、验收时间、风险，并引用首次会议原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 首次会议 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B07a</td><td>2</td><td>已装入</td><td>首周纪要 · 首次会议原话「只盘冷库」。</td></tr><tr><td>2</td><td>B07e</td><td>1</td><td>已装入</td><td>第四周例会 · 风险：扫码器不足。</td></tr><tr><td>3</td><td>B07f</td><td>1</td><td>已装入</td><td>第四周例会 · 最新范围原话「全部纳入」。</td></tr><tr><td>—</td><td>B07b</td><td>0</td><td>未召回</td><td>第2周 · 执行情况：货架已贴码。</td></tr><tr><td>—</td><td>B07c</td><td>0</td><td>未召回</td><td>第3周 · 最终交付核查定在周二。</td></tr></tbody></table><p>进展 · 未召回（B07b）<br>时间 · 未召回（B07c）<br>风险 · 已覆盖（B07e）<br>原话 · 已覆盖（B07a）</p>
+上下文 90 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B08　校园广播</b>　3/3　风险 无证据</summary>
+<section>汇总校园广播进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B08a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只测操场」。</td></tr><tr><td>2</td><td>B08b</td><td>2</td><td>已装入</td><td>第2周 · 验收进展：音箱布线结束。</td></tr><tr><td>3</td><td>B08c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为月底。</td></tr><tr><td>—</td><td>B08g</td><td>0</td><td>未召回</td><td>第四周例会 · 会议室更换至三楼。</td></tr></tbody></table><p>进展 · 已覆盖（B08b）<br>时间 · 已覆盖（B08c）<br>风险 · 无证据（不计分）<br>原话 · 已覆盖（B08a）</p>
+上下文 83 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B09　档案修复</b>　2/4　进展 Top-K 截断，风险 未召回</summary>
+<section>汇总档案修复进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B09a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「不含照片」。</td></tr><tr><td>2</td><td>B09c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周一。</td></tr><tr><td>3</td><td>B09h</td><td>2</td><td>已装入</td><td>第3周 · 验收时间讨论会签到表已存档。</td></tr><tr><td>4</td><td>B09b</td><td>1</td><td>被截断</td><td>第2周 · 进展：样卷已装订。</td></tr><tr><td>—</td><td>B09e</td><td>0</td><td>未召回</td><td>第4周 · 现场反馈：纸张返潮。</td></tr></tbody></table><p>进展 · Top-K 截断（B09b）<br>时间 · 已覆盖（B09c）<br>风险 · 未召回（B09e）<br>原话 · 已覆盖（B09a）</p>
+上下文 86 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B10　公交站牌</b>　4/4　完整</summary>
+<section>汇总公交站牌进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B10b</td><td>3</td><td>已装入</td><td>第2周 · 进展：站名已复核。验收时间为18日。</td></tr><tr><td>2</td><td>B10a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「先看南线」。</td></tr><tr><td>3</td><td>B10e</td><td>1</td><td>已装入</td><td>第四周例会 · 风险：印刷延期。</td></tr></tbody></table><p>进展 · 已覆盖（B10b）<br>时间 · 已覆盖（B10b）<br>风险 · 已覆盖（B10e）<br>原话 · 已覆盖（B10a）</p>
+上下文 89 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B11　果园灌溉</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总果园灌溉进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B11a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「只开北区」。</td></tr><tr><td>2</td><td>B11c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周三。</td></tr><tr><td>3</td><td>B11b</td><td>1</td><td>已装入</td><td>第2周 · 进展：支管铺设完成。</td></tr><tr><td>4</td><td>B11d</td><td>1</td><td>被截断</td><td>第3周 · 进展复述：支管铺设完成。</td></tr><tr><td>5</td><td>B11e</td><td>1</td><td>被截断</td><td>第四周例会 · 风险：水压偏低。</td></tr></tbody></table><p>进展 · 已覆盖（B11b, B11d）<br>时间 · 已覆盖（B11c）<br>风险 · Top-K 截断（B11e）<br>原话 · 已覆盖（B11a）</p>
+上下文 82 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B12　展馆导览</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总展馆导览进展、验收时间、风险，并引用首次会议原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 首次会议 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B12a</td><td>2</td><td>已装入</td><td>第1周 · 首次会议原话「先听儿童版」。</td></tr><tr><td>2</td><td>B12b</td><td>2</td><td>已装入</td><td>第2周 · 验收进展：音频录制完成。</td></tr><tr><td>3</td><td>B12c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周六。</td></tr><tr><td>4</td><td>B12e</td><td>2</td><td>被截断</td><td>第4周 · 验收风险：译稿待审。</td></tr><tr><td>5</td><td>B12f</td><td>2</td><td>被截断</td><td>第4周 · 最新验收范围原话「全部纳入」。</td></tr></tbody></table><p>进展 · 已覆盖（B12b）<br>时间 · 已覆盖（B12c）<br>风险 · Top-K 截断（B12e）<br>原话 · 已覆盖（B12a）</p>
+上下文 86 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B13　车库通风</b>　3/3　风险 无证据</summary>
+<section>汇总车库通风进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B13a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「仅查地下一层」。</td></tr><tr><td>2</td><td>B13c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为20日。</td></tr><tr><td>3</td><td>B13b</td><td>1</td><td>已装入</td><td>第2周 · 进展：风机接线完成。</td></tr><tr><td>—</td><td>B13g</td><td>0</td><td>未召回</td><td>第四周例会 · 会议室更换至三楼。</td></tr></tbody></table><p>进展 · 已覆盖（B13b）<br>时间 · 已覆盖（B13c）<br>风险 · 无证据（不计分）<br>原话 · 已覆盖（B13a）</p>
+上下文 85 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B14　剧场灯光</b>　1/4　进展 未召回，时间 未召回，风险 未召回</summary>
+<section>汇总剧场灯光进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B14a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只测侧光」。</td></tr><tr><td>2</td><td>B14h</td><td>2</td><td>已装入</td><td>第3周 · 验收时间讨论会签到表已存档。</td></tr><tr><td>—</td><td>B14b</td><td>0</td><td>未召回</td><td>第2周 · 执行情况：吊杆检查结束。</td></tr><tr><td>—</td><td>B14c</td><td>0</td><td>未召回</td><td>第3周 · 最终交付核查定在周四。</td></tr><tr><td>—</td><td>B14e</td><td>0</td><td>未召回</td><td>第四周例会 · 现场反馈：备用灯损坏。</td></tr></tbody></table><p>进展 · 未召回（B14b）<br>时间 · 未召回（B14c）<br>风险 · 未召回（B14e）<br>原话 · 已覆盖（B14a）</p>
+上下文 58 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B15　社区食堂</b>　4/4　完整</summary>
+<section>汇总社区食堂进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B15b</td><td>3</td><td>已装入</td><td>第2周 · 进展：菜单已录入。验收时间为周日。</td></tr><tr><td>2</td><td>B15a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「只试午餐」。</td></tr><tr><td>3</td><td>B15e</td><td>2</td><td>已装入</td><td>第4周 · 验收风险：配送延误。</td></tr></tbody></table><p>进展 · 已覆盖（B15b）<br>时间 · 已覆盖（B15b）<br>风险 · 已覆盖（B15e）<br>原话 · 已覆盖（B15a）</p>
+上下文 89 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B16　桥面铺装</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总桥面铺装进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B16a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「先查东段」。</td></tr><tr><td>2</td><td>B16b</td><td>2</td><td>已装入</td><td>第2周 · 验收进展：基层已找平。</td></tr><tr><td>3</td><td>B16c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周二。</td></tr><tr><td>4</td><td>B16d</td><td>1</td><td>被截断</td><td>第3周 · 进展复述：基层已找平。</td></tr><tr><td>5</td><td>B16e</td><td>1</td><td>被截断</td><td>第四周例会 · 风险：降雨影响施工。</td></tr></tbody></table><p>进展 · 已覆盖（B16b, B16d）<br>时间 · 已覆盖（B16c）<br>风险 · Top-K 截断（B16e）<br>原话 · 已覆盖（B16a）</p>
+上下文 82 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B17　图书借阅</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总图书借阅进展、验收时间、风险，并引用首次会议原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 首次会议 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B17a</td><td>2</td><td>已装入</td><td>首周纪要 · 首次会议原话「仅看自助机」。</td></tr><tr><td>2</td><td>B17c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为19日。</td></tr><tr><td>3</td><td>B17b</td><td>1</td><td>已装入</td><td>第2周 · 进展：读者证已换发。</td></tr><tr><td>4</td><td>B17e</td><td>1</td><td>被截断</td><td>第四周例会 · 风险：旧卡无法识别。</td></tr><tr><td>5</td><td>B17f</td><td>1</td><td>被截断</td><td>第四周例会 · 最新范围原话「全部纳入」。</td></tr></tbody></table><p>进展 · 已覆盖（B17b）<br>时间 · 已覆盖（B17c）<br>风险 · Top-K 截断（B17e）<br>原话 · 已覆盖（B17a）</p>
+上下文 86 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B18　山道标识</b>　3/3　风险 无证据</summary>
+<section>汇总山道标识进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B18a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「先走短线」。</td></tr><tr><td>2</td><td>B18c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周五。</td></tr><tr><td>3</td><td>B18b</td><td>1</td><td>已装入</td><td>第2周 · 进展：路口测绘完成。</td></tr><tr><td>—</td><td>B18g</td><td>0</td><td>未召回</td><td>第4周 · 会议室更换至三楼。</td></tr></tbody></table><p>进展 · 已覆盖（B18b）<br>时间 · 已覆盖（B18c）<br>风险 · 无证据（不计分）<br>原话 · 已覆盖（B18a）</p>
+上下文 81 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B19　水质采样</b>　2/4　进展 Top-K 截断，风险 未召回</summary>
+<section>汇总水质采样进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B19a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「只取上游」。</td></tr><tr><td>2</td><td>B19c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为月底。</td></tr><tr><td>3</td><td>B19h</td><td>2</td><td>已装入</td><td>第3周 · 验收时间讨论会签到表已存档。</td></tr><tr><td>4</td><td>B19b</td><td>1</td><td>被截断</td><td>第2周 · 进展：采样瓶已编号。</td></tr><tr><td>—</td><td>B19e</td><td>0</td><td>未召回</td><td>第四周例会 · 现场反馈：冷链中断。</td></tr></tbody></table><p>进展 · Top-K 截断（B19b）<br>时间 · 已覆盖（B19c）<br>风险 · 未召回（B19e）<br>原话 · 已覆盖（B19a）</p>
+上下文 86 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B20　会议字幕</b>　4/4　完整</summary>
+<section>汇总会议字幕进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B20b</td><td>3</td><td>已装入</td><td>第2周 · 验收进展：词库已更新。验收时间为周三。</td></tr><tr><td>2</td><td>B20a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「仅测普通话」。</td></tr><tr><td>3</td><td>B20e</td><td>1</td><td>已装入</td><td>第四周例会 · 风险：口音识别偏差。</td></tr></tbody></table><p>进展 · 已覆盖（B20b）<br>时间 · 已覆盖（B20b）<br>风险 · 已覆盖（B20e）<br>原话 · 已覆盖（B20a）</p>
+上下文 93 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B21　屋顶光伏</b>　3/4　时间 未召回</summary>
+<section>汇总屋顶光伏进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B21a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「只看一期」。</td></tr><tr><td>2</td><td>B21d</td><td>2</td><td>已装入</td><td>第3周 · 进展复述 · 验收准备：支架安装完成。</td></tr><tr><td>3</td><td>B21e</td><td>2</td><td>已装入</td><td>第4周 · 验收风险：组件到货晚。</td></tr><tr><td>—</td><td>B21b</td><td>0</td><td>未召回</td><td>第2周 · 执行情况：支架安装完成。</td></tr><tr><td>—</td><td>B21c</td><td>0</td><td>未召回</td><td>第3周 · 最终交付核查定在周六。</td></tr></tbody></table><p>进展 · 已覆盖（B21b, B21d）<br>时间 · 未召回（B21c）<br>风险 · 已覆盖（B21e）<br>原话 · 已覆盖（B21a）</p>
+上下文 92 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B22　商场导视</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总商场导视进展、验收时间、风险，并引用首次会议原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 首次会议 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B22a</td><td>2</td><td>已装入</td><td>第1周 · 首次会议原话「不看停车区」。</td></tr><tr><td>2</td><td>B22c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周一。</td></tr><tr><td>3</td><td>B22b</td><td>1</td><td>已装入</td><td>第2周 · 进展：平面图校对结束。</td></tr><tr><td>4</td><td>B22e</td><td>1</td><td>被截断</td><td>第四周例会 · 风险：楼层名称有误。</td></tr><tr><td>5</td><td>B22f</td><td>1</td><td>被截断</td><td>第四周例会 · 最新范围原话「全部纳入」。</td></tr></tbody></table><p>进展 · 已覆盖（B22b）<br>时间 · 已覆盖（B22c）<br>风险 · Top-K 截断（B22e）<br>原话 · 已覆盖（B22a）</p>
+上下文 85 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B23　快递柜改造</b>　3/3　风险 无证据</summary>
+<section>汇总快递柜改造进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B23a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「仅查大格口」。</td></tr><tr><td>2</td><td>B23c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为22日。</td></tr><tr><td>3</td><td>B23b</td><td>1</td><td>已装入</td><td>第2周 · 进展：柜门已更换。</td></tr><tr><td>—</td><td>B23g</td><td>0</td><td>未召回</td><td>第四周例会 · 会议室更换至三楼。</td></tr></tbody></table><p>进展 · 已覆盖（B23b）<br>时间 · 已覆盖（B23c）<br>风险 · 无证据（不计分）<br>原话 · 已覆盖（B23a）</p>
+上下文 83 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B24　苗圃移栽</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总苗圃移栽进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B24a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只查常绿树」。</td></tr><tr><td>2</td><td>B24b</td><td>2</td><td>已装入</td><td>第2周 · 验收进展：树苗清点完毕。</td></tr><tr><td>3</td><td>B24c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周日。</td></tr><tr><td>4</td><td>B24h</td><td>2</td><td>被截断</td><td>第3周 · 验收时间讨论会签到表已存档。</td></tr><tr><td>5</td><td>B24e</td><td>1</td><td>被截断</td><td>第4周 · 现场风险：夜间低温。</td></tr></tbody></table><p>进展 · 已覆盖（B24b）<br>时间 · 已覆盖（B24c）<br>风险 · Top-K 截断（B24e）<br>原话 · 已覆盖（B24a）</p>
+上下文 84 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B25　泳池净化</b>　4/4　完整</summary>
+<section>汇总泳池净化进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B25b</td><td>3</td><td>已装入</td><td>第2周 · 进展：滤芯已更换。验收时间为周五。</td></tr><tr><td>2</td><td>B25a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「只查浅水区」。</td></tr><tr><td>3</td><td>B25e</td><td>1</td><td>已装入</td><td>第四周例会 · 风险：余氯偏高。</td></tr></tbody></table><p>进展 · 已覆盖（B25b）<br>时间 · 已覆盖（B25b）<br>风险 · 已覆盖（B25e）<br>原话 · 已覆盖（B25a）</p>
+上下文 90 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B26　电梯维保</b>　3/4　风险 Top-K 截断</summary>
+<section>汇总电梯维保进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B26a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「仅看客梯」。</td></tr><tr><td>2</td><td>B26c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周四。</td></tr><tr><td>3</td><td>B26b</td><td>1</td><td>已装入</td><td>第2周 · 进展：轿厢清洁结束。</td></tr><tr><td>4</td><td>B26d</td><td>1</td><td>被截断</td><td>第3周 · 进展复述：轿厢清洁结束。</td></tr><tr><td>5</td><td>B26e</td><td>1</td><td>被截断</td><td>第四周例会 · 风险：备件短缺。</td></tr></tbody></table><p>进展 · 已覆盖（B26b, B26d）<br>时间 · 已覆盖（B26c）<br>风险 · Top-K 截断（B26e）<br>原话 · 已覆盖（B26a）</p>
+上下文 81 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B27　古籍扫描</b>　3/4　进展 Top-K 截断</summary>
+<section>汇总古籍扫描进展、验收时间、风险，并引用首次会议原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 首次会议 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B27a</td><td>2</td><td>已装入</td><td>首周纪要 · 首次会议原话「先扫目录」。</td></tr><tr><td>2</td><td>B27c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为25日。</td></tr><tr><td>3</td><td>B27e</td><td>2</td><td>已装入</td><td>第4周 · 验收风险：反光严重。</td></tr><tr><td>4</td><td>B27f</td><td>2</td><td>被截断</td><td>第4周 · 最新验收范围原话「全部纳入」。</td></tr><tr><td>5</td><td>B27b</td><td>1</td><td>被截断</td><td>第2周 · 进展：底片已整理。</td></tr></tbody></table><p>进展 · Top-K 截断（B27b）<br>时间 · 已覆盖（B27c）<br>风险 · 已覆盖（B27e）<br>原话 · 已覆盖（B27a）</p>
+上下文 85 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B28　机场接驳</b>　2/3　时间 未召回，风险 无证据</summary>
+<section>汇总机场接驳进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B28a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只跑白班」。</td></tr><tr><td>2</td><td>B28b</td><td>1</td><td>已装入</td><td>第2周 · 验收执行情况：车辆调试完成。</td></tr><tr><td>—</td><td>B28c</td><td>0</td><td>未召回</td><td>第3周 · 最终交付核查定在周一。</td></tr><tr><td>—</td><td>B28g</td><td>0</td><td>未召回</td><td>第四周例会 · 会议室更换至三楼。</td></tr></tbody></table><p>进展 · 已覆盖（B28b）<br>时间 · 未召回（B28c）<br>风险 · 无证据（不计分）<br>原话 · 已覆盖（B28a）</p>
+上下文 58 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="miss" >
+<summary><b>B29　农贸溯源</b>　2/4　进展 Top-K 截断，风险 未召回</summary>
+<section>汇总农贸溯源进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B29a</td><td>2</td><td>已装入</td><td>首周纪要 · 范围原话「只查蔬菜区」。</td></tr><tr><td>2</td><td>B29c</td><td>2</td><td>已装入</td><td>第3周 · 验收时间确定为周二。</td></tr><tr><td>3</td><td>B29h</td><td>2</td><td>已装入</td><td>第3周 · 验收时间讨论会签到表已存档。</td></tr><tr><td>4</td><td>B29b</td><td>1</td><td>被截断</td><td>第2周 · 进展：摊位已编号。</td></tr><tr><td>—</td><td>B29e</td><td>0</td><td>未召回</td><td>第四周例会 · 现场反馈：票据缺页。</td></tr></tbody></table><p>进展 · Top-K 截断（B29b）<br>时间 · 已覆盖（B29c）<br>风险 · 未召回（B29e）<br>原话 · 已覆盖（B29a）</p>
+上下文 87 字符 · 模型实收 0 条 · 使用和引用未知</section></details><details class="ok" >
+<summary><b>B30　乐谱出版</b>　4/4　完整</summary>
+<section>汇总乐谱出版进展、验收时间、风险，并引用范围原话。<p>查询词　进展 · 验收 · 时间 · 风险 · 范围 · 原话</p>
+<table><thead><tr><th>排名</th><th>ID</th><th>分</th><th>去向</th><th>合成原文</th></tr></thead>
+<tbody><tr><td>1</td><td>B30b</td><td>3</td><td>已装入</td><td>第2周 · 进展：初稿已排版。验收时间为周五。</td></tr><tr><td>2</td><td>B30a</td><td>2</td><td>已装入</td><td>第1周 · 范围原话「只看弦乐谱」。</td></tr><tr><td>3</td><td>B30e</td><td>2</td><td>已装入</td><td>第4周 · 验收风险：校样未寄达。</td></tr></tbody></table><p>进展 · 已覆盖（B30b）<br>时间 · 已覆盖（B30b）<br>风险 · 已覆盖（B30e）<br>原话 · 已覆盖（B30a）</p>
+上下文 90 字符 · 模型实收 0 条 · 使用和引用未知</section></details></html>

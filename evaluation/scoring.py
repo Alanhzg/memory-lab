@@ -6,7 +6,7 @@ from memory_lab.telemetry.files import digest, read_rows
 def score_task(trace, fields):
     stored = set(trace["stored_ids"])
     recalled = {c["id"] for c in trace["candidates"]}
-    selected = set(trace["selected_ids"])
+    selected = set(trace.get("context_ids", trace["selected_ids"]))
     failures = []
     required = 0
     for field, ids in fields.items():
@@ -15,7 +15,9 @@ def score_task(trace, fields):
         required += 1
         if selected.intersection(ids):
             continue
-        if recalled.intersection(ids):
+        if set(trace["selected_ids"]).intersection(ids):
+            reason = "budget"
+        elif recalled.intersection(ids):
             reason = "truncated"
         elif stored.intersection(ids):
             reason = "not_recalled"
@@ -25,7 +27,7 @@ def score_task(trace, fields):
                          "acceptable_ids": ids, "reason": reason})
     covered = required - len(failures)
     return {"task_id": trace["task_id"], "covered": covered, "required": required,
-            "coverage": covered / required if required else None}, failures
+            "fields": fields, "coverage": covered / required if required else None}, failures
 
 
 def evaluate(traces, gold_path):
