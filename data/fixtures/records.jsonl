@@ -1,0 +1,5 @@
+{"id":"r01","user":"u1","project":"甲","version":1,"text":"项目甲联调完成，周五验收。"}
+{"id":"r02","user":"u1","project":"甲","version":1,"text":"项目甲联调已结束，验收安排在周五。"}
+{"id":"r03","user":"u1","project":"甲","version":1,"text":"风险为测试环境不稳定。"}
+{"id":"r04","user":"u1","project":"甲","version":1,"text":"验收范围原话为“只验收接口，不含性能”。"}
+{"id":"r05","user":"u2","project":"甲","version":1,"text":"联调、周五验收、风险及范围均待确认。"}

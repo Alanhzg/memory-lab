@@ -1,0 +1,18 @@
+[project]
+name = "memory-lab"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=77,<83"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {memory_lab = "src/memory_lab"}
+packages = ["memory_lab", "memory_lab.memory", "memory_lab.retrieval", "memory_lab.telemetry", "evaluation", "experiments"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
