@@ -1,0 +1,57 @@
+{
+  "run_id": "20261216T074833Z-986db70f",
+  "config": {
+    "model": "qwen3:4b",
+    "seed": 17,
+    "top_k": 4,
+    "max_output": 1024,
+    "budgets": [
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "strategies": [
+      "fixed",
+      "dedup",
+      "gap"
+    ],
+    "prompt": "判断每段材料能直接回答哪些给定字段，仅使用给定字段名；只有提到话题但无答案时返回空数组。原话必须逐字出现。重复事实且无新增内容的归到同一组。每个编号都要返回 fields 和 group。"
+  },
+  "status": "ready",
+  "source_sha256": "7bb20777a21c625e7c2a0fd1840e0a162bd2ded5ce92cee55e9f245827955c68",
+  "data_sha256": {
+    "records.jsonl": "cf89d1fc9ba82d7219dbea948a12f58f52cd6211ed2d02d99f92962fe7c94177",
+    "tasks.jsonl": "a2626e419462df98d888f46e58e787918d93de1c2819e60883ee86bf2d1985e4"
+  },
+  "model_digest": "sha256:3e4cb14174460404e7a233e531675303b2fbf7749c02f91864fe311ab6344e4f",
+  "labels_sha256": "139ebf4adb198df4463e9725935eebbe298398dffa4bae55e037e18e39dc5a40",
+  "model_calls": {
+    "write": 0,
+    "query": 5,
+    "background": 0,
+    "retries": 0
+  },
+  "label_usage": [
+    {
+      "prompt_tokens": 435,
+      "completion_tokens": 156
+    },
+    {
+      "prompt_tokens": 434,
+      "completion_tokens": 157
+    },
+    {
+      "prompt_tokens": 416,
+      "completion_tokens": 256
+    },
+    {
+      "prompt_tokens": 389,
+      "completion_tokens": 217
+    },
+    {
+      "prompt_tokens": 429,
+      "completion_tokens": 156
+    }
+  ]
+}

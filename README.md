@@ -1,5 +1,19 @@
 # Memory Lab · 个人助手记忆实验
 
+## P2 分层检索试跑
+
+先看 [五个场景的逐题结果](reports/layered.md)，再看 [预算收紧后的结果](reports/layered-stress.md)。报告中每题列出各策略选进上下文的原文和遗漏项。L2 是首句卡片，L1 是当前已确认事项的文本视图，L0 是完整来源。三种策略共享同一个已授权、核验过版本的候选池。按缺口策略依次考虑 L2、L1、L0，同层优先补充每个新增 Token 能支持更多字段的片段。
+
+以下命令使用已保存的模型判断，仅在本机启动分词服务。环境要求同下方开发检查。
+
+```powershell
+uv run pytest -q
+uv run python -m experiments.compare_layers reports/layered-input
+uv run python -m experiments.compare_layers reports/layered-input --stress
+```
+
+要重新调用本地模型，执行 `uv run python -m experiments.layered`，将打印的 runs 目录替换以上命令中的 reports/layered-input。重新标注的判断与耗时可能变化。筛选阶段不读取标准答案。详见 [进度记录](docs/PROGRESS.md)。
+
 ## P2 开发检查
 
 查看 [两道题的证据选择对照](reports/p2-dev.md)。Windows 本地需有 Ollama 安装目录下的 llama-server.exe 和已下载的 qwen3:4b。无需启动 Ollama 服务。程序在本机临时端口调用离线模型，结束后释放进程，未接入付费服务。

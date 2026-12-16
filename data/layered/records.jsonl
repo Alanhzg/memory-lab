@@ -1,0 +1,37 @@
+{"user":"lin","project":"搬家","item":"预约","from":"11月2日 搬家公司","text":"搬家原先排周六中午十二点。","state":"confirmed","id":"e1","version":1}
+{"user":"lin","project":"搬家","item":"预约","from":"11月10日 搬家公司","text":"搬家改在周日上午八点到。师傅来的时候会先给你打电话，易碎的东西留到最后单独装。","state":"confirmed","id":"e2","version":1}
+{"user":"lin","project":"搬家","item":"停车","from":"11月11日 物业","text":"搬家车停在地下二层的蓝色卸货区。别走地面大门，那边有道限高杆，导航上搜商场西侧的车道口比较准。","state":"confirmed","id":"e3","version":1}
+{"user":"lin","project":"搬家","item":"钥匙","from":"11月12日 姐姐","text":"钥匙我让阿杰拿着。你先跟着师傅去新房，门卡在他那里，他会等最后一车走完再锁门。","state":"confirmed","id":"e4","version":1}
+{"user":"lin","project":"搬家","item":"通知","from":"11月13日 物业","text":"物业刚发了搬家须知，特别说了电梯的事情。搬家前要到服务台签一个公共区域保护承诺书，押金会在现场复查后原路退还。纸箱也要及时带走，楼道里不能留东西。物业原话是「大件只走货梯，下午两点前必须撤掉保护垫。」","state":"confirmed","id":"e5","version":1}
+{"user":"lin","project":"搬家","item":"转发提醒","from":"个人便签","text":"搬家改在周日上午八点到。师傅来的时候会先给你打电话，易碎的东西留到最后单独装。","state":"confirmed","id":"e6","version":1}
+{"user":"lin","project":"搬家","item":"预约","from":"群聊","text":"能不能再商量一下？","state":"proposed","id":"e7","version":1}
+{"user":"other","project":"搬家","item":"同名事项","from":"私人消息","text":"与当前用户无关。","state":"confirmed","id":"e8","version":1}
+{"user":"lin","project":"外婆生日","item":"订座","from":"10月5日 妈妈","text":"外婆生日订了春江饭店的桂花包间。圆桌能坐十二个人，推轮椅不用走台阶。","state":"confirmed","id":"e9","version":1}
+{"user":"lin","project":"外婆生日","item":"糕点","from":"10月12日 舅舅","text":"生日蛋糕选好啦。改成低糖栗子味，外婆说上次那款芒果奶油太甜，吃两口就腻了。","state":"confirmed","id":"e10","version":1}
+{"user":"lin","project":"外婆生日","item":"账单","from":"10月13日 家庭群","text":"生日宴由舅妈付款。其他人别抢着买单，停车票拿到前台登记，吃完饭我们一起去湖边转一圈。","state":"confirmed","id":"e11","version":1}
+{"user":"lin","project":"外婆生日","item":"增减人数","from":"10月14日 餐厅","text":"店家把改桌规则发过来了。老人和小朋友的餐具可以提前安排，如果带自己的饮料，请在前一天把数量告诉前台。去大厅加座和换大包间是两件事，押金只保留原订的座位。店员说「最晚周四晚上八点改桌，周五开始只加椅子。」","state":"confirmed","id":"e12","version":1}
+{"user":"lin","project":"外婆生日","item":"转发提醒","from":"个人便签","text":"外婆生日订了春江饭店的桂花包间。圆桌能坐十二个人，推轮椅不用走台阶。","state":"confirmed","id":"e13","version":1}
+{"user":"lin","project":"外婆生日","item":"订座","from":"群聊","text":"能不能再商量一下？","state":"proposed","id":"e14","version":1}
+{"user":"other","project":"外婆生日","item":"同名事项","from":"私人消息","text":"与当前用户无关。","state":"confirmed","id":"e15","version":1}
+{"user":"lin","project":"骑行","item":"集合","from":"9月1日 骑友群","text":"骑行集合点在老码头。","state":"confirmed","id":"e16","version":1}
+{"user":"lin","project":"骑行","item":"集合","from":"9月8日 领队","text":"骑行集合点换到了南桥桥下。老码头在修路，南桥旁边有共享停车位，车顶架拆下来后放进后备箱。","state":"confirmed","id":"e17","version":1}
+{"user":"lin","project":"骑行","item":"时间","from":"9月9日 领队","text":"骑行六点半出发。没吃早饭的话带根能量棒，沿江这一段没有便利店。","state":"confirmed","id":"e18","version":1}
+{"user":"lin","project":"骑行","item":"备选","from":"9月11日 领队","text":"备用路线走茶园小环线。全程二十多公里，爬坡路段不多，休息点在山脚游客中心。","state":"confirmed","id":"e19","version":1}
+{"user":"lin","project":"骑行","item":"天气","from":"9月12日 领队","text":"这周好几个人都在问下雨能不能骑。昨天下午去看过，堤坝边的石板路还挺滑的，过隧道也容易积水。决定出发前再看一次雷达图，集合前别急着把车装好。领队说「早上五点还在下雨就取消，不改室内。」","state":"confirmed","id":"e20","version":1}
+{"user":"lin","project":"骑行","item":"转发提醒","from":"个人便签","text":"骑行集合点换到了南桥桥下。老码头在修路，南桥旁边有共享停车位，车顶架拆下来后放进后备箱。","state":"confirmed","id":"e21","version":1}
+{"user":"lin","project":"骑行","item":"集合","from":"群聊","text":"能不能再商量一下？","state":"proposed","id":"e22","version":1}
+{"user":"other","project":"骑行","item":"同名事项","from":"私人消息","text":"与当前用户无关。","state":"confirmed","id":"e23","version":1}
+{"user":"lin","project":"样书寄送","item":"地址","from":"8月6日 编辑","text":"样书寄送地址是桃源路九号。","state":"confirmed","id":"e24","version":1}
+{"user":"lin","project":"样书寄送","item":"数量","from":"8月14日 发行","text":"寄送数量刚刚定下来。先寄十二本样书，余下的给书展留着，别一次把库存都发了。","state":"confirmed","id":"e25","version":1}
+{"user":"lin","project":"样书寄送","item":"签收","from":"8月15日 编辑","text":"样书请交给小乔签收。她下午一般都在一楼的值班室，午餐时间门卫可以帮忙打电话。","state":"confirmed","id":"e26","version":1}
+{"user":"lin","project":"样书寄送","item":"封面","from":"8月16日 编辑","text":"关于样书封面，印厂今天又送来了两套纸样。内页已经校对过，目录和页码也都对上了，这批只需要看颜色，不涉及文字修改。编辑在语音末尾补充了一句「封面用哑光纸，书脊上的字别烫金。」","state":"confirmed","id":"e27","version":1}
+{"user":"lin","project":"样书寄送","item":"转发提醒","from":"个人便签","text":"样书寄送地址是桃源路九号。","state":"confirmed","id":"e28","version":1}
+{"user":"lin","project":"样书寄送","item":"地址","from":"群聊","text":"能不能再商量一下？","state":"proposed","id":"e29","version":1}
+{"user":"other","project":"样书寄送","item":"同名事项","from":"私人消息","text":"与当前用户无关。","state":"confirmed","id":"e30","version":1}
+{"user":"lin","project":"宠物寄养","item":"日期","from":"7月1日 前台","text":"寄养从七月十五日开始。提前一天要发疫苗记录照片，原件留在家里就好。","state":"confirmed","id":"e31","version":1}
+{"user":"lin","project":"宠物寄养","item":"饮食","from":"7月8日 小林","text":"喂食表已经贴在猫粮袋上。每天喂三顿，早晚各一小勺，中午半勺，水盆用陶瓷的。","state":"confirmed","id":"e32","version":1}
+{"user":"lin","project":"宠物寄养","item":"联络","from":"7月9日 家庭群","text":"寄养期间紧急联系人是小齐。我在山里信号不稳定，打不通就直接找她，她有备用钥匙。","state":"confirmed","id":"e33","version":1}
+{"user":"lin","project":"宠物寄养","item":"物品","from":"7月10日 寄养店","text":"店里又给我发了一份入住提醒。航空箱会放在前台贴好名字，猫砂盆和饮水机都不用自己带。新来的猫头两天可能躲在窝里，店员会拍照片发群里。关于自带物品，店员说「可以带一条有家里气味的小毯子，不收毛绒玩具。」","state":"confirmed","id":"e34","version":1}
+{"user":"lin","project":"宠物寄养","item":"转发提醒","from":"个人便签","text":"寄养从七月十五日开始。提前一天要发疫苗记录照片，原件留在家里就好。","state":"confirmed","id":"e35","version":1}
+{"user":"lin","project":"宠物寄养","item":"日期","from":"群聊","text":"能不能再商量一下？","state":"proposed","id":"e36","version":1}
+{"user":"other","project":"宠物寄养","item":"同名事项","from":"私人消息","text":"与当前用户无关。","state":"confirmed","id":"e37","version":1}

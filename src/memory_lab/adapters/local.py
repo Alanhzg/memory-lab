@@ -48,7 +48,7 @@ class Local:
                   "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
         self.calls += 1
         response = self.post("/completion", dict(prompt=prompt, temperature=0, seed=config["seed"],
-                                                 json_schema=schema, n_predict=384, stream=False))
+                                                 json_schema=schema, n_predict=config.get("max_output", 384), stream=False))
         self.usage.append(dict(prompt_tokens=response["tokens_evaluated"],
                                completion_tokens=response["tokens_predicted"]))
         return json.loads(response["content"])

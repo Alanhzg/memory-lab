@@ -12,7 +12,7 @@ def validate(pool, labels, fields):
             raise ValueError("Invalid semantic annotation")
 
 
-def select(pool, labels, strategy, k, budget, count):
+def select(pool, labels, strategy, k, budget, count, *, layers=None):
     if k < 1 or budget < 0 or strategy not in ("fixed", "dedup", "gap"):
         raise ValueError("Invalid selection config")
     chosen, groups, covered, texts = [], set(), set(), set()
@@ -34,12 +34,13 @@ def select(pool, labels, strategy, k, budget, count):
             size = count(candidate)
             if size > budget:
                 continue
-            options.append((Fraction(len(gain), max(1, size-used)), -i, candidate, size))
+            priority = int(layers[rid][1]) if layers and strategy == "gap" else 0
+            options.append((priority, Fraction(len(gain), max(1, size-used)), -i, candidate, size))
             if strategy != "gap":
                 break
         if not options:
             break
-        _, neg_index, context, used = max(options)
+        _, _, neg_index, context, used = max(options)
         rid, _, text = remaining.pop(-neg_index)
         texts.add(text.strip())
         chosen.append(rid)
