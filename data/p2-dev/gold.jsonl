@@ -1,0 +1,2 @@
+{"task_id":"visit","acceptable_evidence":{"集合时间":["a1","a2"],"集合地点":["a3"],"携带物品":["a4"],"接待人":["a5"]}}
+{"task_id":"release","acceptable_evidence":{"开发进展":["b1","b2"],"发布窗口":["b3"],"阻塞风险":["b4"],"负责人":["b5"]}}

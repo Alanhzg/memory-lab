@@ -1,5 +1,19 @@
 # Memory Lab · 个人助手记忆实验
 
+## P2 开发检查
+
+查看 [两道题的证据选择对照](reports/p2-dev.md)。Windows 本地需有 Ollama 安装目录下的 llama-server.exe 和已下载的 qwen3:4b。无需启动 Ollama 服务。程序在本机临时端口调用离线模型，结束后释放进程，未接入付费服务。
+
+```powershell
+uv sync --locked
+uv run pytest -q
+uv run python -m experiments.p2
+# 将下方路径替换为上一条命令输出的目录
+uv run python -m evaluation.p2_report runs/20261216T024027Z-bad6a6d6
+```
+
+仅用 data/p2-dev 合成题。任务给出需求字段名，模型依据授权原文自行判断每条记录支持哪些字段、是否重复。固定排序和去重排序最多取四条，遇到超预算片段跳过。按缺口选择每轮最大化新增字段数与新增 Token 的比值，平局沿用原排序。预算包含证据正文、ID、版本和换行，单独统计字段判断开销。比较范围与局限见 [进度记录](docs/PROGRESS.md)。
+
 ## 十二月新场景
 
 双击 `reports\十二月新场景.cmd` 打开[逐题验收](reports/december/personal.html)，或直接查看[问答表](reports/december/personal.md)。运行 `uv run python -m experiments.december` 可复现。命令核对规则和数据快照，结果与十一月回归报告分开保存。首次 20/24 题通过，四个遗漏见 [进度记录](docs/PROGRESS.md)。
