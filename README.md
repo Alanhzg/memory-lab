@@ -1,6 +1,14 @@
 # Memory Lab · 个人助手记忆实验
 
+## 十二月新场景
+
+双击 `reports\十二月新场景.cmd` 打开[逐题验收](reports/december/personal.html)，或直接查看[问答表](reports/december/personal.md)。运行 `uv run python -m experiments.december` 可复现。命令核对规则和数据快照，结果与十一月回归报告分开保存。首次 20/24 题通过，四个遗漏见 [进度记录](docs/PROGRESS.md)。
+
 ## P1.5 交互实验台
+
+双击 `reports\打开验收报告.cmd` 查看[单题回放](reports/p15/personal.html)。从聚餐改期开始，先看相关消息和实际回答，再看判定理由。选择「接着看」可查看后续确认。打开「全部问题」可按类别或关键词筛选。[新版截图](reports/p15/preview.png)
+
+需要自己写入或提问时，通过下方启动器打开页面，选择右上角「自由实验」。
 
 在项目根目录双击 `启动记忆实验台.cmd`，或执行 `uv run --locked python -m experiments.lab --open`。服务只在本机运行，保持命令窗口打开，按 Ctrl+C 关闭并清空临时数据库。用合成内容体验确认、拒绝、追问、推进时间与撤权。提问需带事项名称。
 
@@ -8,7 +16,7 @@
 
 ## P1 原始验收入口
 
-Windows 下在文件资源管理器中双击 `reports\打开验收报告.cmd`，即可用 Edge 查看报告。编辑器若显示 HTML 源码，请使用此入口。[查看浏览器截图](reports/preview.png)
+原始 P1 报告保留历史结果。[查看旧版截图](reports/preview.png)
 
 在浏览器中打开 [小林的十一月](reports/personal.html)，无需联网。也可直接阅读 [60 道题的期望和实际结果](reports/personal.md)。
 
@@ -71,6 +79,7 @@ uv run python -m memory_lab replay --fixtures data/fixtures --top-k 4
 | AGENTS.md | Codex 每次进入项目时遵循的协作约定 |
 | docs/design.md | 三项创新设计原稿，解释为什么做 |
 | docs/PLAN.md、docs/PROGRESS.md | 分阶段验收标准和跨会话交接 |
+| docs/research.md | 外部记忆系统与论文调研，对照三项创新 |
 | configs/ | 固定基线、实验变量、模型与预算配置，不存密钥 |
 | data/fixtures/ | 可公开的合成输入和独立答案 |
 | data/private/、processed/、splits/ | 私有原始数据、处理结果及分组清单 |

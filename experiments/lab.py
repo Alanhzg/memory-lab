@@ -108,9 +108,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
     def do_GET(self):
-        if self.path != "/" or self.headers.get("Host") != self.server.host:
+        if self.path not in ("/", "/lab") or self.headers.get("Host") != self.server.host:
             return self.respond(404, b"{}")
-        self.respond(200, Path(__file__).with_name("lab.html").read_bytes(), "text/html")
+        page = Path(__file__).with_name("lab.html")
+        report = page.parent.parent / "reports/p15/personal.html"
+        if self.path == "/" and report.exists():
+            page = report
+        self.respond(200, page.read_bytes(), "text/html")
 
     def do_POST(self):
         if (self.path != "/api" or self.headers.get("Host") != self.server.host

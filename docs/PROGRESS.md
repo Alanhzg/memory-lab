@@ -2,6 +2,31 @@
 
 当前为 P1.5 本地验收，未进入 P2。见 [实验台和设计对照](IMPLEMENTATION.md)。
 
+## 2026-12-16 P1.5 新事件验证
+
+使用原 personal-rules-v2 规则及原评分器。运行前用 configs/december-policy.json、configs/december-data.json 记录记忆模块、评分器和输入的 SHA-256。与十一月的主题名称无交集。十二月有 11 个新主题、24 条合成记录、24 次提问，仍是同一虚拟用户，样本由开发者编写，未做外部盲测。未调用模型。
+
+执行 `uv run python -m experiments.december` 首次运行目录为 `runs/20261216T021549Z-69aa9c57/`。增加报告诊断后复跑到 `runs/20261216T021613Z-4dd07a40/`，两次指标、写入日志、失败清单逐字节相同。通过 20/24。原 60 道回归题单列。见 [十二月问答](../reports/december/personal.md)。
+
+| 题目 | 行为 | 归因 |
+|---|---|---|
+| Q4 场地布置 | 五点已获同意，仍报四点 | D4 仅归档，未确认变更 |
+| Q7 修车 | 换好后仍留在待办 | D6 仅归档，未识别完成 |
+| Q17 配钥匙 | 未找到门禁卡要求 | D15 仅归档，漏记待办 |
+| Q24 钢琴调音 | 反问用户指哪件事 | D24 已生效，调琴师未匹配主题 |
+
+`uv run pytest -q` 通过 28 项，失败 0 项。`uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 为 2/4，目录 `runs/20261216T021617Z-8157e828/`。下一步人工核查失败，另建开发事件验证写入与提问匹配。保留此次快照，禁止用这些题训练或宣称泛化。P2 需单独核对授权候选池，避免将写入遗漏计作证据选择错误。
+
+## 2026-12-16 验收页简化
+
+入口统一到 [P1.5 单题回放](../reports/p15/personal.html)。同一事项连续查看，失败题优先，引用和版本默认收起。实验台服务在 /lab 保留原有操作，静态文件仅供回放。原始 P1 报告及评分规则未改动。
+
+执行 `uv run pytest -q` 通过 26 项，0 失败。`uv run python -m experiments.personal` 在 `runs/20261216T020828Z-f4431c01/` 生成已知回归集结果 60/60。用 Edge 验证 1180×820 与 390×844，检查翻题、引用、筛选、每日记录与自由实验入口。下一步由用户核对单题展示。
+
+## 2026-12-14 调研：外部记忆系统与相关论文
+
+新增 docs/research.md，汇总两轮联网调研：16 个市面记忆系统/产品，以及分层记忆、决策模型、自进化三类论文与仓库。每条附来源链接，末尾给出与 v2.9 三项创新的对照表和可借用要点。仅文档改动，未改代码，未运行回放。搜索来源含各项目 README、官方帮助页与 arXiv API；Claude memory tool、Vertex Memory Bank 等页面未能取到正文，未写入细节。
+
 ## 2026-12-14 P1.5 按顺序执行记录
 
 1. 完成 P1 原样快照，17 项测试通过。执行 `git push origin main`，再用 `git ls-remote origin refs/heads/main` 确认远端 [f5c1b35](https://github.com/Alanhzg/memory-lab/commit/f5c1b35647573229bf3609cd6c229fad7b20d083)。保留旧报告 51/60，未将其视为正式冻结。
