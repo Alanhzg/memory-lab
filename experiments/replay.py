@@ -1,3 +1,4 @@
+from memory_lab.telemetry.events import Recorder, emit, protected, span
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
@@ -21,19 +22,23 @@ def replay(fixtures, top_k, runs=Path("runs"), *, config=None, tokenizer=None, m
     records = fixtures / "records.jsonl"
     tasks = fixtures / "tasks.jsonl"
     traces = []
-    with closing(sqlite3.connect(output / "memory.sqlite")) as db:
-        count = ingest(db, read_rows(records))
-        for task in read_rows(tasks):
-            trace, snippets = retrieve(db, task, top_k)
-            if config:
-                assemble(trace, snippets, task, config, tokenizer or Characters(), model)
-            traces.append({"run_id": run_id, **trace})
-            if not config:
-                print(task["task_id"])
-                for rid, version, text in snippets:
-                    print(f"[{rid}@v{version}] {text}")
-    write_rows(output / "trace.jsonl", traces)
-    metrics, failures, gold_hash = evaluate(traces, fixtures / "gold.jsonl")
+    with Recorder(output):
+        with closing(sqlite3.connect(output / "memory.sqlite")) as db:
+            count = ingest(db, read_rows(records))
+            for task in read_rows(tasks):
+                with span("retrieval", task_id=task["task_id"], query=protected(task.get("query",""))):
+                    trace, snippets = retrieve(db, task, top_k)
+                    if config:
+                        assemble(trace, snippets, task, config, tokenizer or Characters(), model)
+                    emit("retrieval.result", result=trace)
+                    traces.append({"run_id": run_id, **trace})
+                if not config:
+                    print(task["task_id"])
+                    for rid, version, text in snippets:
+                        print(f"[{rid}@v{version}] {text}")
+        write_rows(output / "trace.jsonl", traces)
+        metrics, failures, gold_hash = evaluate(traces, fixtures / "gold.jsonl")
+        emit("evaluation.replay", metrics=metrics, failures=failures)
     write_json(output / "manifest.json", {
         "run_id": run_id, "python": python_version(), "source_sha256": source_digest(),
         "data_sha256": {records.name: digest(records), tasks.name: digest(tasks),

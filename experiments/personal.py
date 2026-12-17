@@ -1,4 +1,5 @@
 """Offline chronological P1 replay. Only the evaluator has access to labels."""
+from memory_lab.telemetry.events import Recorder, emit, protected, span
 import json
 import sqlite3
 from html import escape
@@ -23,10 +24,16 @@ def simulate(db, records, tasks):
     writes, results = [], []
     for event in events:
         if "query" not in event:
-            writes.append(diary.apply(event))
+            with span("diary.write", source=event["id"], at=event["at"], body=protected(event["text"])):
+                writes.append(diary.apply(event))
+                emit("diary.written", result=writes[-1])
             continue
         start = perf_counter_ns()
-        result = diary.ask(event)
+        with span("diary.ask", task_id=event["task_id"], at=event["at"], query=protected(event["query"])):
+            result = diary.ask(event)
+            emit("diary.answer", answer=protected(result["answer"]), mode="rules",
+                 outcome=result["status"], sources=result["sources"], cards=result["cards"],
+                 proposals=result["candidate_ids"], states=result["states"])
         result["query_ns"] = perf_counter_ns() - start
         results.append(result)
     return writes, results
@@ -39,13 +46,17 @@ def run(runs=Path("runs"), reports=Path("reports/p15"), *, data=DATA,
     output.mkdir(parents=True)
     records = read_rows(data / "records.jsonl")
     tasks = read_rows(data / "tasks.jsonl")
-    with closing(sqlite3.connect(output / "memory.sqlite")) as db:
-        writes, results = simulate(db, records, tasks)
-    trace = [dict(run_id=run_id, sent_ids=[], used_ids=None, cited_ids=None,
-                  **{k:v for k,v in r.items() if k not in ("answer","timeline","matches")}) for r in results]
-    write_rows(output / "trace.jsonl", trace)
-    write_rows(output / "writes.jsonl", writes)
-    metrics, failures, details, gold_hash = evaluate_personal(results, writes, data / "gold.jsonl")
+    with Recorder(output):
+        with closing(sqlite3.connect(output / "memory.sqlite")) as db:
+            writes, results = simulate(db, records, tasks)
+        trace = [dict(run_id=run_id, sent_ids=[], used_ids=None, cited_ids=None,
+                      **{k:v for k,v in r.items() if k not in ("answer","timeline","matches")}) for r in results]
+        write_rows(output / "trace.jsonl", trace)
+        write_rows(output / "writes.jsonl", writes)
+        metrics, failures, details, gold_hash = evaluate_personal(results, writes, data / "gold.jsonl")
+        for detail in details:
+            with span("evaluation", task_id=detail["task_id"]):
+                emit("evaluation.personal", problems=detail["problems"], expected_sources=detail["sources"])
     hashes = {name: digest(data / name) for name in ("records.jsonl", "tasks.jsonl")}
     hashes["gold.jsonl"] = gold_hash
     manifest = dict(run_id=run_id, dataset=data.name, python=python_version(), source_sha256=source_digest(),

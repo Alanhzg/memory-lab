@@ -1,4 +1,5 @@
 """Development smoke test only. No gold is visible to any selector."""
+from memory_lab.telemetry.events import Recorder, emit, span
 import json
 import sqlite3
 from contextlib import closing
@@ -22,10 +23,12 @@ CONFIG = Path("configs/p2-dev.json")
 def prepare(db, model, config, tasks):
     pools = []
     for task in tasks:
-        base, pool = retrieve(db, task, len_records(db))
-        annotations = model.label(task, pool, config)
-        validate(pool, annotations, task["fields"])
-        pools.append((base, tuple(pool), annotations))
+        with span("annotation", task_id=task["task_id"]):
+            base, pool = retrieve(db, task, len_records(db))
+            annotations = model.label(task, pool, config)
+            validate(pool, annotations, task["fields"])
+            emit("annotation.loaded", labels=annotations)
+            pools.append((base, tuple(pool), annotations))
     return pools
 
 
@@ -43,7 +46,7 @@ def run():
     manifest = dict(run_id=run_id, source_sha256=source_digest(), config=config, status="started",
                     data_sha256={n:digest(DATA/n) for n in ("records.jsonl","tasks.jsonl")})
     write_json(out/"manifest.json", manifest)
-    with closing(sqlite3.connect(out/"memory.sqlite")) as db, offline_model(config["model"]) as (model, sha):
+    with Recorder(out), closing(sqlite3.connect(out/"memory.sqlite")) as db, offline_model(config["model"]) as (model, sha):
         manifest["model_digest"] = sha
         ingest(db, read_rows(DATA/"records.jsonl"))
         try:
@@ -62,19 +65,21 @@ def run():
                 group = []
                 for base, pool, labels in pools:
                     start = perf_counter_ns()
-                    ids, used = select(pool, labels, strategy, config["top_k"], budget, count)
-                    group.append({**base, "run_id":run_id, "strategy":strategy, "budget":budget,
-                                  "selected_ids":ids, "context_ids":ids, "tokens":used,
-                                  "selection_ns":perf_counter_ns()-start})
+                    with span("selection", task_id=base["task_id"], strategy=strategy, budget=budget):
+                        ids, used = select(pool, labels, strategy, config["top_k"], budget, count)
+                        group.append({**base, "run_id":run_id, "strategy":strategy, "budget":budget,
+                                      "selected_ids":ids, "context_ids":ids, "tokens":used,
+                                      "selection_ns":perf_counter_ns()-start})
                 traces.extend(group)
-    write_rows(out/"trace.jsonl", traces)
-    for budget in config["budgets"]:
-        for strategy in config["strategies"]:
-            key = dict(strategy=strategy, budget=budget)
-            group = [t for t in traces if t["budget"] == budget and t["strategy"] == strategy]
-            scores, misses, gold_hash = evaluate(group, DATA/"gold.jsonl")
-            metrics.append({**key, **scores})
-            failures.extend({**key, **f} for f in misses)
+        write_rows(out/"trace.jsonl", traces)
+        for budget in config["budgets"]:
+            for strategy in config["strategies"]:
+                key = dict(strategy=strategy, budget=budget)
+                group = [t for t in traces if t["budget"] == budget and t["strategy"] == strategy]
+                scores, misses, gold_hash = evaluate(group, DATA/"gold.jsonl")
+                emit("evaluation.dev", **key, scores=scores, failures=misses)
+                metrics.append({**key, **scores})
+                failures.extend({**key, **f} for f in misses)
     manifest["data_sha256"]["gold.jsonl"] = gold_hash
     manifest["status"] = "complete"
     write_json(out/"manifest.json", manifest)

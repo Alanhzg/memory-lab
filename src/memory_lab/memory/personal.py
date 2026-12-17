@@ -1,4 +1,5 @@
 """Deterministic replay of one user's timestamped messages with supplied thread titles."""
+from memory_lab.telemetry.events import emit, protected
 import re
 from datetime import datetime
 
@@ -58,6 +59,7 @@ class Diary:
     def apply(self, row, *, manual=None):
         db, item, now = self.db, row["topic"], clock(row)
         action, signal = (manual, "手动操作") if manual else classify(row)
+        emit("diary.classify", action=action, signal=protected(signal), topic=protected(item))
         thread = self.threads.setdefault(item, [])
         if action == "revoke":
             self.blocked.add(item)
@@ -88,6 +90,8 @@ class Diary:
         query, now = task["query"], clock(task)
         history = bool(re.search("原来|最早|最初|之前|最开始", query))
         topics = match_topics(query, self.threads)
+        emit("diary.match", history=history, matched=[protected(t) for t in topics],
+             available=len(self.threads), now=now)
         result = dict(task_id=task["task_id"], sources=[], candidate_ids=[], cards=[],
                       states=[], timeline=[], answer="", status="missing", matches=topics,
                       missing_count=0)

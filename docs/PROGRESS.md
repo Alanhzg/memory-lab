@@ -2,6 +2,38 @@
 
 当前为 P2 分层检索小样本验证。已跑通 5 个场景，尚未完成 30 题正式对照。见 [逐题结果](../reports/layered.md) 与 [短预算检查](../reports/layered-stress.md)。
 
+## 2026-12-17 本机 GPU 与 Qwen3.5 部署
+
+[五题完整对照、各次运行目录和命令](../reports/local-gpu.md)。已用 Ollama 安装 qwen3.5:4b-q4_K_M 和 qwen3.5:9b-q4_K_M。项目仅为推理子进程加载 CUDA，优先使用 cuda_v12，记录 GPU 进程验证和整卡显存快照。增加 --local-model 以保留原分词器。原模型仍为默认。
+
+初次设备探测偶发空输出，runs/20261217T031011Z-9338d6f8 未确认 GPU，未纳入横比。改用驱动与进程检查。最终用 experiments.layered.freeze 依次标注三组，再按常规和 stress 调用 compare 与 audit。270 条轨迹，256 Token 按缺口策略 Qwen3 4B GPU、Qwen3.5 4B、9B 分别为 14、18、17 项，共 20 项。上次内网结果仅作参考。下一步用独立题验证数字和地点误标以及短预算引语截取。
+
+`uv run pytest -q` 52 项通过。`uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 找到 2/4，见 runs/20261217T065311Z-a8775866。
+
+## 2026-12-17 内网模型对照
+
+[逐题结果及命令](../reports/model-comparison.md)。指定服务当前仅列出 Qwen4-35B-A3B。新增显式 --server 与 --model，默认仍本机运行。五次合成标注均成功，见 runs/20261217T024352Z-e80ec453。保留本机分词器，常规与短预算分别见 runs/20261217T024404Z-d2ecb0bc、runs/20261217T024418Z-9c499c16。90 条选择轨迹通过日志一致性检查。按缺口策略 256 及以上从 15/20 提升至 20/20，64 和 128 分别为 12/20、15/20。仍需验证未见数据、短预算引语片段和同组误删。未测回答生成。
+
+`uv run pytest -q` 49 项通过。`uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 找到 2/4，见 runs/20261217T024507Z-2f48a06e。
+
+## 2026-12-17 五个场景错误归因
+
+[逐场景归因报告](../reports/error-analysis.md) 核查上次分层实验 90 条轨迹。常规预算按缺口策略五题各漏一项，搬家原话漏标，其他四题均把无答案的摘要当作有答案。骑行和寄养另有同组误删。短预算下原话整条成本为 74～82 Token。标签错误可确认，内部原因待测。
+
+使用 `uv run python -m evaluation.evidence_fit runs/20261217T022259Z-9f7d25e1` 对已评分材料事后核算，结果见 `runs/20261217T023519Z-02f85cf0`。五题各找到一组完整材料，实际用量分别为 143、161、136、155、162 Token。只调用本机分词器，未新增推理，未修改检索策略。该脚本依赖已采集合成正文的本地诊断文件。下一步用独立材料验证字段依据与编号顺序敏感性。
+
+`uv run pytest -q` 47 项通过。`uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 找到 2/4 项，见 `runs/20261217T023643Z-3d18ea3f`。
+
+## 2026-12-17 全链路可观测性
+
+新增 [日志设计、字段和复现步骤](observability.md)。本地验收先看 [常规预算](../runs/20261217T022259Z-9f7d25e1/audit.html) 和 [短预算](../runs/20261217T022311Z-18a4b7d8/audit.html)。这些文件只在本机 runs 下。P0、个人回放、P2 开发和分层实验新增 events.jsonl，分层实验支持从两阶段日志生成 audit.json 和离线页面。
+
+- `uv run python -m experiments.layered --capture-synthetic` 得到 `runs/20261217T021532Z-899d9520`。本机 Qwen3 4B 完成 5 次标注，未调用公司服务器或付费 API。此标注先于最后补充的校验事件和分词汇总，保留原始日志。
+- `uv run python -m experiments.compare_layers runs/20261217T021532Z-899d9520 --capture-synthetic --local-only` 以及追加 `--stress` 的对照，最后用同一 compare 函数复跑，分别得到以上两目录。按 `uv run python -m experiments.audit runs/<对照编号>` 离线核查。60 + 30 条轨迹与 12 月 16 日逐条比较，排除运行编号与耗时后全部相同。未发现授权、版本、编号还原、上下文重建或预算检查异常。分词调用含启动检查分别为 785、537 次。
+- 搬家题 256 Token 按缺口选材用了 101 Token。L0-e5 在模型请求中是 3，模型只标“拿钥匙的人”，规则未改。前两轮其他层优先，第三轮起预测无新增信息，漏掉电梯原话。64 Token 时该材料单独就要 81 Token，不能把短预算遗漏只归因于标注。
+- `uv run pytest -q` 47 项通过，含故障注入和两种采集模式。最小回放 `uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 仍为 2/4，见 `runs/20261217T022150Z-e6d194ae`。个人回放 `uv run python -c "from experiments.personal import run; from pathlib import Path; run(reports=Path('runs/personal-audit'))"` 通过 60/60，见 `runs/20261217T022151Z-ce9ef92e`。
+- 尚未验证回答生成、外部工具执行或真实提醒。同步写盘影响耗时。下一步在独立开发材料上分别验证短编号顺序敏感性、原话识别与短预算截取，避免使用此次评分结果调同一批题。
+
 ## 2026-12-16 P2 分层检索试跑
 
 五个独立合成事项涉及搬家、生日、骑行、寄样书与宠物寄养。使用预设事项归属、状态和问题字段，按输入顺序写入 SQLite。提议、旧版、撤权或其他用户的材料不得作为当前证据。L2 使用首句，L1 从已确认版本提取引号前文本，L0 使用整条原文。模型判断每段支持哪些字段以及重复组。评分器核对证据来源及必需文本，原话另要求 L0 逐字命中。

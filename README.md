@@ -1,5 +1,15 @@
 # Memory Lab · 个人助手记忆实验
 
+[本机 GPU 试跑 · Qwen3.5 4B 与 9B 五题对照和复现命令](reports/local-gpu.md)
+
+[内网 Qwen4 与本机 Qwen3 的五题对照](reports/model-comparison.md)
+
+[上次实验的五个遗漏 · 逐场景错误归因](reports/error-analysis.md)
+
+## 查一条证据为什么漏掉
+
+见 [全链路日志设计和复现步骤](docs/observability.md)。分层对照完成后运行 `uv run python -m experiments.audit runs/<对照运行编号>`，用浏览器打开该目录中的 `audit.html`。需要同时保留本次标注和对照目录。旧快照缺少模型请求事件。
+
 ## P2 分层检索试跑
 
 先看 [五个场景的逐题结果](reports/layered.md)，再看 [预算收紧后的结果](reports/layered-stress.md)。报告中每题列出各策略选进上下文的原文和遗漏项。L2 是首句卡片，L1 是当前已确认事项的文本视图，L0 是完整来源。三种策略共享同一个已授权、核验过版本的候选池。按缺口策略依次考虑 L2、L1、L0，同层优先补充每个新增 Token 能支持更多字段的片段。

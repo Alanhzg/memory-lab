@@ -3,7 +3,13 @@ from collections import defaultdict
 from math import ceil
 from statistics import mean
 
+from memory_lab.telemetry.events import emit, span
 from memory_lab.telemetry.files import digest, read_rows
+
+
+def supports(field, expected, view, quote):
+    return ((field != quote or view["layer"] == "L0")
+            and view["source"] in expected["ids"] and expected["contains"] in view["text"])
 
 
 def score_trace(trace, evidence, gold):
@@ -12,9 +18,7 @@ def score_trace(trace, evidence, gold):
         found = False
         for key in trace["selected_ids"]:
             view = evidence[key]
-            if field == gold["quote"] and view["layer"] != "L0":
-                continue
-            if view["source"] in expected["ids"] and expected["contains"] in view["text"]:
+            if supports(field, expected, view, gold["quote"]):
                 found = True
                 break
         if not found:
@@ -34,6 +38,12 @@ def evaluate(traces, pools, path):
     for trace in traces:
         tid = trace["task_id"]
         detail = dict(trace, **score_trace(trace, pools[tid], answers[tid]))
+        with span("evaluation", task_id=tid, strategy=trace["strategy"], budget=trace["budget"]):
+            gold = answers[tid]
+            support = {f:[k for k,v in pools[tid].items() if supports(f, e, v, gold["quote"])]
+                       for f,e in gold["answers"].items()}
+            emit("evaluation.result", support=support, missing=detail["missing"],
+                 selected=trace["selected_ids"], strategy=trace["strategy"], budget=trace["budget"])
         details.append(detail)
         groups[trace["budget"], trace["strategy"]].append(detail)
     metrics = []
