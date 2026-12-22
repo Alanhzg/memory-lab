@@ -1,4 +1,4 @@
-"""Pure selectors. All three use the same ordered (id, version, text) pool."""
+"""Pure selectors. All use the same ordered (id, version, text) pool."""
 from fractions import Fraction
 from memory_lab.telemetry.events import emit, protected
 
@@ -14,15 +14,18 @@ def validate(pool, labels, fields):
 
 
 def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None):
-    if k < 1 or budget < 0 or strategy not in ("fixed", "dedup", "gap"):
+    if k < 1 or budget < 0 or strategy not in ("fixed", "dedup", "gap", "gap_safe"):
         raise ValueError("Invalid selection config")
     chosen, groups, covered, texts = [], set(), set(), set()
     context, used = "", 0
     remaining = list(pool)
     required = set(fields) if fields is not None else None
     stop = "exhausted"
+    # Only the fixed-order backfill is bounded by k; real gains keep the original gap semantics.
+    by_gain = strategy in ('gap', 'gap_safe')
+    fallback_start = None
     while remaining:
-        if strategy != "gap" and len(chosen) >= k:
+        if not by_gain and len(chosen) >= k:
             stop = "top_k"
             break
         options, decisions = [], []
@@ -34,7 +37,7 @@ def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None
             if strategy == "dedup" and (info["group"] in groups or text.strip() in texts):
                 decision["reason"] = "duplicate_text" if text.strip() in texts else "duplicate_group"
                 continue
-            if strategy == "gap" and not gain:
+            if by_gain and not gain:
                 decision["reason"] = "no_gain"
                 continue
             line = f"[{rid}@v{version}] {text}"
@@ -44,11 +47,19 @@ def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None
             if size > budget:
                 decision["reason"] = "budget"
                 continue
-            priority = int(layers[rid][1]) if layers and strategy == "gap" else 0
+            priority = int(layers[rid][1]) if layers and by_gain else 0
             options.append((priority, Fraction(len(gain), max(1, size-used)), -i, candidate, size))
             decision.update(priority=priority, efficiency=str(options[-1][1]))
-            if strategy != "gap":
+            if not by_gain:
                 break
+        if not options and strategy == 'gap_safe' and by_gain and len(chosen) < k:
+            reason = ('no_fit' if any(d['reason'] == 'budget' for d in decisions) else
+                      'no_gain' if chosen else 'empty_labels')
+            fallback_start = len(chosen)
+            emit('selection.fallback', reason=reason, step=fallback_start + 1,
+                 selected=chosen, used=used, budget=budget, candidates=decisions)
+            by_gain = False
+            continue
         winner = -max(options)[2] if options else None
         after = covered.copy()
         if winner is not None:
@@ -68,6 +79,8 @@ def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None
         chosen.append(rid)
         covered.update(labels[rid]["fields"])
         groups.add(labels[rid]["group"])
+    if fallback_start is not None:
+        emit('selection.backfill', ids=chosen[fallback_start:], tokens=used)
     emit("selection.context", selected=chosen, tokens=used, body=protected(context),
          predicted=sorted(covered), stop=stop, remaining=[r for r,_,_ in remaining],
          generation="disabled", sent_ids=[], used_ids=None, cited_ids=None)

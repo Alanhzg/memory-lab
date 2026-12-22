@@ -1,6 +1,39 @@
 # 跨会话交接
 
-当前为 P2 分层检索小样本验证。已跑通 5 个场景，尚未完成 30 题正式对照。见 [逐题结果](../reports/layered.md) 与 [短预算检查](../reports/layered-stress.md)。
+**当前：P2 分层检索验证中。** 已完成 [三项优先优化与开发集对照](../reports/longmemeval-p0.md)，不等于完整分层架构正式验收。
+
+## 2026-12-21 LongMemEval_S · 混合召回、固定排序兜底、原文核对
+
+`--optimized` 启用新方案，默认命令保留历史基线。新增 `gap_safe`，仅固定排序补位受 K 限制。逐题复盘显示兜底原因与新增编号。以下均在 memory-lab 根目录以 `.venv/Scripts/python.exe` 执行，PYTHONUTF8=1。
+
+- `-m experiments.longmemeval data/processed/longmemeval_s.json --optimized` → `runs/20261221T093657Z-7b8bd137`；追加 `--recall bm25` → `runs/20261221T093820Z-1e7d9bc6`。两组分别执行 `-m evaluation.longmemeval_review runs/<运行编号> data/processed/longmemeval_s.json`。同一冻结开发集、本机 Qwen3.5 4B，每组 30 次标注、480 条消息选材轨迹，未超预算。
+- 1,024 Token：保持原候选，按缺口 5→16，加兜底 17；混合召回后前十找齐 20→21，按缺口加兜底 20，与新版固定排序持平。剩余 9 题候选不全、1 题选材遗漏。未评生成、未重跑内网模型。
+- `-m pytest -p no:cacheprovider -q`：75 通过。`-m memory_lab replay --fixtures data/fixtures --top-k 2` 得 2/4（`runs/20261221T102317Z-5750c0c6`），改为 `--top-k 4` 得 4/4（`runs/20261221T102318Z-ebed6285`）。
+- 下一步：用独立样例验证用户偏好、时间推理和跨会话召回，关注信息更新的选材退步，保留 440 题不参与调参。
+
+已完成 [LongMemEval_S 首轮检索开发测试](../reports/longmemeval-dev30.md)。原 P2 为分层检索小样本验证。已跑通 5 个场景，尚未完成 30 题正式对照。见 [逐题结果](../reports/layered.md) 与 [短预算检查](../reports/layered-stress.md)。
+
+## 2026-12-18 LongMemEval_S 复盘报告
+
+用已有轨迹重新生成 [4B](../runs/20261217T074411Z-e8ec6fda/review.html) 和 [35B](../runs/20261217T085355Z-407a72f9/review.html) 的 1024 Token 复盘页。执行 `uv run python -m evaluation.longmemeval_review runs/<运行编号> data/processed/longmemeval_s.json`。会话检索单列，消息选材表增加分组表头、逐题计数、并列最佳和合计，可按题型与遗漏阶段筛选。两份 Markdown 摘要同步更新。未重跑推理，未更改评分。
+
+Edge 无头浏览器检查桌面与 320、360、390 像素窄屏，测试题型跳转、无匹配、重置和证据展开。`uv run pytest -q` 60 项通过。`uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 仍为 2/4，见 runs/20261218T013655Z-dc8ea87a。逐题 HTML 仅保存在本机。下一步仍为开发集的分组与回退验证。
+
+## 2026-12-17 LongMemEval_S · Qwen4-35B-A3B 对照
+
+为 experiments/longmemeval.py 增加 --server/--model/--tokenizer：远端标注走内网 vLLM 的 /v1/completions（Vllm 适配器），预算计数仍用本机 qwen3.5:4b 分词器；新增截断重试（同一提示词，系统消息末尾追加一句空数组提醒，仅截断时触发并记入 manifest.retries）。
+
+`uv run python -m experiments.longmemeval data/processed/longmemeval_s.json --server http://192.168.3.51:22338 --model Qwen4-35B-A3B --tokenizer qwen3.5:4b-q4_K_M` 完成于 runs/20261217T085355Z-407a72f9。31 次标注调用（D20 截断重试 1 次），整轮约 31 秒，提示 42,740 / 输出 1,303 Token。1024 档按消息找齐：固定 16（不变）、去重 12→17、按缺口 5→12。256/512/2048 三档去重 10/16/17，按缺口 9/12/12。重复分组题数 25→3，但空 facts 题数 0→11（其中 D06、D15、D19 固定排序本可找齐）。该服务未执行 structured_outputs 约束，两条路径不完全对等。见 [对照报告](../reports/longmemeval-qwen4.md)。执行 `uv run python -m evaluation.longmemeval_review runs/20261217T085355Z-407a72f9 data/processed/longmemeval_s.json` 生成逐题复盘。未测回答生成，留出 440 题未动。
+
+`uv run pytest -q` 58 项通过。
+
+## 2026-12-17 LongMemEval_S 第一阶段
+
+固定六类各五题，题号见 data/splits/longmemeval_s_dev30.json。首轮预检因两题干扰会话重名停止，见 runs/20261217T074332Z-1d675c7b。改用位置编号区分，未换题。主站连接超时，镜像分段下载校验成功。
+
+`uv run python -m experiments.longmemeval data/processed/longmemeval_s.json` 完成于 runs/20261217T074411Z-e8ec6fda。60 条会话排名、360 条选材轨迹。会话前五找齐题数为原关键词 20、BM25 25。按消息独立评分，1024 档固定 16、去重 12、缺口 5。25 题模型返回重复集合。未测最终回答。执行 `uv run python -m evaluation.longmemeval_review runs/20261217T074411Z-e8ec6fda data/processed/longmemeval_s.json` 生成 review.html。下一步先在开发集验证自动分组和回退。
+
+`uv run pytest -q` 58 项通过，`uv run python -m memory_lab replay --fixtures data/fixtures --top-k 2` 仍为 2/4，见 runs/20261217T074643Z-a81b08fe。
 
 ## 2026-12-17 本机 GPU 与 Qwen3.5 部署
 

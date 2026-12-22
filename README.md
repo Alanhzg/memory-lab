@@ -1,5 +1,11 @@
 # Memory Lab · 个人助手记忆实验
 
+[12 月 21 日优化复测与复现命令](reports/longmemeval-p0.md) · [测试汇总](reports/summary.md)
+
+[LongMemEval_S 首轮公开数据测试 · 30 题结果和复现](reports/longmemeval-dev30.md)
+
+[LongMemEval_S · Qwen4-35B-A3B 对照 · 30 题结果](reports/longmemeval-qwen4.md)
+
 [本机 GPU 试跑 · Qwen3.5 4B 与 9B 五题对照和复现命令](reports/local-gpu.md)
 
 [内网 Qwen4 与本机 Qwen3 的五题对照](reports/model-comparison.md)

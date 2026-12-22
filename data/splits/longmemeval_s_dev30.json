@@ -1,0 +1,152 @@
+[
+  {
+    "task_id": "D01",
+    "question_id": "29f2956b",
+    "category": "single-session-user"
+  },
+  {
+    "task_id": "D02",
+    "question_id": "caf9ead2",
+    "category": "single-session-user"
+  },
+  {
+    "task_id": "D03",
+    "question_id": "6b168ec8",
+    "category": "single-session-user"
+  },
+  {
+    "task_id": "D04",
+    "question_id": "ad7109d1",
+    "category": "single-session-user"
+  },
+  {
+    "task_id": "D05",
+    "question_id": "58bf7951",
+    "category": "single-session-user"
+  },
+  {
+    "task_id": "D06",
+    "question_id": "e3fc4d6e",
+    "category": "single-session-assistant"
+  },
+  {
+    "task_id": "D07",
+    "question_id": "70b3e69b",
+    "category": "single-session-assistant"
+  },
+  {
+    "task_id": "D08",
+    "question_id": "a40e080f",
+    "category": "single-session-assistant"
+  },
+  {
+    "task_id": "D09",
+    "question_id": "41275add",
+    "category": "single-session-assistant"
+  },
+  {
+    "task_id": "D10",
+    "question_id": "6ae235be",
+    "category": "single-session-assistant"
+  },
+  {
+    "task_id": "D11",
+    "question_id": "d6233ab6",
+    "category": "single-session-preference"
+  },
+  {
+    "task_id": "D12",
+    "question_id": "195a1a1b",
+    "category": "single-session-preference"
+  },
+  {
+    "task_id": "D13",
+    "question_id": "1c0ddc50",
+    "category": "single-session-preference"
+  },
+  {
+    "task_id": "D14",
+    "question_id": "38146c39",
+    "category": "single-session-preference"
+  },
+  {
+    "task_id": "D15",
+    "question_id": "75f70248",
+    "category": "single-session-preference"
+  },
+  {
+    "task_id": "D16",
+    "question_id": "a3838d2b",
+    "category": "temporal-reasoning"
+  },
+  {
+    "task_id": "D17",
+    "question_id": "0bc8ad92",
+    "category": "temporal-reasoning"
+  },
+  {
+    "task_id": "D18",
+    "question_id": "gpt4_65aabe59",
+    "category": "temporal-reasoning"
+  },
+  {
+    "task_id": "D19",
+    "question_id": "gpt4_2312f94c",
+    "category": "temporal-reasoning"
+  },
+  {
+    "task_id": "D20",
+    "question_id": "af082822",
+    "category": "temporal-reasoning"
+  },
+  {
+    "task_id": "D21",
+    "question_id": "4d6b87c8",
+    "category": "knowledge-update"
+  },
+  {
+    "task_id": "D22",
+    "question_id": "ed4ddc30",
+    "category": "knowledge-update"
+  },
+  {
+    "task_id": "D23",
+    "question_id": "d7c942c3",
+    "category": "knowledge-update"
+  },
+  {
+    "task_id": "D24",
+    "question_id": "affe2881",
+    "category": "knowledge-update"
+  },
+  {
+    "task_id": "D25",
+    "question_id": "5c40ec5b",
+    "category": "knowledge-update"
+  },
+  {
+    "task_id": "D26",
+    "question_id": "f0e564bc",
+    "category": "multi-session"
+  },
+  {
+    "task_id": "D27",
+    "question_id": "gpt4_194be4b3",
+    "category": "multi-session"
+  },
+  {
+    "task_id": "D28",
+    "question_id": "0100672e",
+    "category": "multi-session"
+  },
+  {
+    "task_id": "D29",
+    "question_id": "91b15a6e",
+    "category": "multi-session"
+  },
+  {
+    "task_id": "D30",
+    "question_id": "ba358f49",
+    "category": "multi-session"
+  }
+]

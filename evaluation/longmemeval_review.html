@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongMemEval_S · $model · 证据复盘</title>
+<style>
+:root{--ink:#192d3b;--muted:#566973;--line:#dbe3e6;--teal:#006c60;--mint:#e9f6f1;--cloud:#f3f6f8}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{margin:0 auto;padding:0 32px 72px;max-width:1096px;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,.section-head,.filters,.band,.meter,summary{display:flex;align-items:center}
+header,.section-head{justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0 17px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+header b{font:700 16px/1.4 Consolas,monospace;color:var(--teal)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.4;margin:27px 0 8px;letter-spacing:-.5px}
+h1 strong{color:var(--teal)}
+h2{font-size:20px}h3{font-size:16px;margin:16px 0 8px}
+p,.note,footer{font-size:14px;color:var(--muted)}
+.lead{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:#374f5c}.lead i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.band{margin:14px 0 34px;height:7px;gap:3px}
+.band>*{height:100%}.found{background:#128473}.miss{background:#cd7737}.outside{background:#aebdc7}
+.section-head{margin:0 0 12px}
+table{border-spacing:0;width:100%;text-align:left;font-size:15px}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line)}
+thead th{background:var(--cloud);font-size:14px;font-weight:600;color:#354d5c}
+thead tr:first-child th{border-top:1px solid #cad6dc}
+tbody th{font-weight:500}
+.matrix{table-layout:fixed}.matrix .ticks{max-width:46%}
+.matrix th:first-child{width:21%}
+.matrix thead th:not(:first-child),.matrix thead tr:nth-child(2) th{text-align:center}
+.matrix thead tr:first-child th:last-child{background:#e6f3ef;color:var(--teal)}
+.matrix tr>*:nth-child(2){border-right:1px solid #c9d6db}
+.matrix thead tr:nth-child(2) th{border-right:0;background:#f4f9f7}
+.matrix tfoot th,.matrix tfoot td{font-weight:700;background:#f0f5f7;border-bottom:1px solid #bdccd3}
+.meter{gap:12px;justify-content:center}
+.ticks{width:min(6vw,70px);display:flex;gap:3px}
+.ticks i{display:block;flex:1;background:#e1e8eb;height:9px;border-radius:2px;overflow:hidden}
+.ticks .on,.ticks i span{background:#849aaa;display:block;height:9px}
+.best .ticks .on,.best i span{background:#148376}
+.best .value,.best small{color:var(--teal)}
+.value{font-weight:650;font-size:17px;white-space:nowrap;line-height:1.4}
+small{color:#637781;font-size:13px;font-weight:400;margin-left:2px}
+tbody tr:hover{background:#f6f9fa}
+a{color:inherit;text-decoration:underline;text-decoration-color:#9eb5be;text-underline-offset:4px}
+a:hover{color:var(--teal)}
+.note{margin:10px 0 16px}
+.note b{color:var(--teal)}
+summary{cursor:pointer;list-style:none;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:7px;height:7px;flex:none;margin-left:auto;margin-right:5px;transform:rotate(45deg);border:solid #526b78;border-width:0 1.6px 1.6px 0}
+details[open]>summary:after{transform:rotate(225deg)}
+.more{font-size:14px;color:var(--muted)}
+.more summary{font-weight:600;padding:12px 14px;color:#324d5e;background:var(--cloud)}
+.more p{padding:10px 14px}.more table{max-width:500px}.more .meter{justify-content:flex-end}
+#questions{margin-top:36px}
+.filters{gap:8px;flex-wrap:wrap}
+select,button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid #bdcbd1;color:var(--ink);background:white;border-radius:5px;cursor:pointer}
+button{color:var(--teal);border-color:transparent}
+button:hover{background:var(--mint)}
+.case{border-top:1px solid var(--line)}
+.case>summary{padding:16px 4px;font-size:15px;align-items:baseline;gap:16px}
+.case>summary:after{align-self:center}
+.case[open]>summary,.case>summary:hover{background:#f6f9fa}
+.id,code{font:14px Consolas,monospace;color:#536976}
+.status{min-width:88px;text-align:center;font-size:13px;font-weight:600;padding:3px 5px;border-radius:4px;flex:none}
+.s0{background:#edf1f6;color:#465c79}.s1{background:#fff1e3;color:#98460e}.s2{background:var(--mint);color:var(--teal)}
+.query,.inside{overflow-wrap:anywhere}
+.inside{padding:18px 24px 26px}
+blockquote{background:#f6f8fa;border-left:3px solid #7695a4;margin:8px 0;padding:12px 18px;font-size:15px}
+blockquote b,.more b{color:var(--ink);font-size:14px}
+.mini{margin:18px 0}.mini th,.mini td{padding:8px 12px}.mini tr>*:nth-child(3){text-align:right}
+footer{border-top:1px solid var(--line);padding-top:16px;margin-top:16px;overflow-wrap:anywhere}
+@media(max-width:760px){
+body{padding:0 16px 40px}
+header{padding:14px 0;gap:5px;font-size:12px}
+h1{margin-top:20px;font-size:24px}.lead{font-size:13px;gap:5px 12px}.lead i{margin-right:4px;width:7px;height:7px}
+.band{margin:12px 0 24px}.section-head{gap:4px}
+h2{font-size:18px}
+th,td,.mini th,.mini td{padding:10px 3px;font-size:13px}
+.matrix th:first-child{width:23%}
+.matrix thead th,.mini thead th{font-size:12px}
+.meter{gap:4px;flex-direction:column-reverse}.ticks{width:38px;gap:2px}
+.ticks i,.ticks .on,.ticks i span{height:4px}
+.value{font-size:15px}small{font-size:12px;margin-left:0}
+.note,p,footer{font-size:13px}
+.case>summary{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+.status{justify-self:start}
+.case>summary:after{grid-area:1/3}
+.query{grid-column:1/-1}
+.inside{padding:10px 0 20px}
+.filters{margin-top:8px;gap:4px}
+select,button{font-size:13px;padding:7px 5px}
+.mini{table-layout:fixed}.mini tr>*:last-child{width:36%}
+blockquote{padding:10px}
+}
+@media(max-width:375px){.wide{display:none}body{padding-inline:10px}.lead{column-gap:8px;font-size:12px}.matrix thead th{font-size:11px}.matrix .ticks{max-width:100%}.matrix .value{font-size:13px}}
+@media print{.filters,.band{display:none}tr,.case{break-inside:avoid}body{padding:0}}
+</style>
+<header><b>LongMemEval_S</b><span>$model　 /　$budget Token　 /　$n 道开发题</span></header>
+<main>
+<h1>${focus}，<strong>$gap / $n</strong> 题找齐证据</h1>
+<p class="lead"><span><i class="found"></i>已找齐 $gap 题</span><span><i class="miss"></i>选材时遗漏 $lost 题</span><span><i class="outside"></i>候选未找齐 $absent 题</span></p>
+<div aria-hidden="true" class="band"><span class="found" style="flex:$gap"></span><span class="miss" style="flex:$lost"></span><span class="outside" style="flex:$absent"></span></div>
+<div class="section-head"><h2>各题型找齐了几题？</h2><p>每类 5 题，只有全部标注消息都入选才算找齐。</p></div>
+<table class="matrix" aria-label="不同题型的候选和各选材策略找齐题数">
+<thead><tr><th rowspan="2" scope="col">题型</th><th rowspan="2" scope="col">前十候选</th><th colspan="$columns" scope="colgroup">最终选入上下文 · $budget Token</th></tr>
+<tr>$headings</tr></thead>
+<tbody>$rows</tbody><tfoot>$total</tfoot>
+</table>
+<div class="note"><b>绿色</b>标出每行表现最好的选材策略（含并列）。每个小方格代表 1 题，最后一行是合计。点击题型可筛选下方问题。</div>
+<details class="more"><summary>BM25 会话检索　·　前五条找齐 $session / $n 题</summary>
+<p>这里按会话评分。${ranking}两项结果不能相减。</p>
+<table><thead><tr><th>题型</th><th style="text-align:right">前五会话找齐题数</th></tr></thead><tbody>$sessions</tbody></table></details>
+<section id="questions">
+<div class="section-head"><h2>逐题复查 <small id="count" aria-live="polite">$n 题</small></h2>
+<div class="filters">
+<select id="category" aria-label="题型"><option value="">全部题型</option>$categories</select>
+<select id="reason" aria-label="${focus}结果"><option value="">全部结果</option>$reasons</select>
+<button type="button" id="reset">重置</button>
+</div></div>
+<p class="note">以下结果以「${focus}」为准。展开问题可核对标准证据、各策略的入选消息和模型分组。</p>
+<p id="empty" hidden>没有符合条件的问题，请更换筛选条件。</p>
+$items
+</section></main>
+<footer>原文节选最多显示 420 个字符。仅评估选材，未评估最终回答。<br>运行编号　$run</footer>
+<script>
+const byId=id=>document.getElementById(id), category=byId('category'), reason=byId('reason');
+function update(){
+  let n=0;
+  for(const row of document.querySelectorAll('.case')){
+    row.hidden=!!((category.value && row.dataset.category!==category.value)||(reason.value && row.dataset.reason!==reason.value));
+    if(!row.hidden)n++;
+  }
+  byId('count').textContent=n+' 题';
+  byId('empty').hidden=n!==0;
+}
+for(const input of [category,reason])input.addEventListener('change',update);
+byId('reset').onclick=()=>{category.value=reason.value='';update()};
+for(const a of document.querySelectorAll('[data-filter]'))a.onclick=()=>{
+  category.value=a.dataset.filter;
+  reason.value='';
+  update();
+};
+update();
+</script>
+</html>
