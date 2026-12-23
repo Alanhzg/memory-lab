@@ -1,0 +1,4 @@
+{"task_id":"glasshouse","required":{"east":["Adult visitors enter the conservatory at the north gate on Monday.","Exception: badge holders enter at the river gate."],"desk":["Collect the conservatory headsets at the oak counter."]}}
+{"task_id":"shuttle","required":{"stop":["The evening shuttle leaves from the water tower at 19:40."],"policy":["Cancel the evening shuttle if the river alert is red.","This rule applies only on weekdays."]}}
+{"task_id":"residency","required":{"office":["Send late residency requests to the resident director."],"note":["The original residency deadline was 11 May.","Correction: the residency deadline is now 18 May."]}}
+{"task_id":"studio-tour","required":{"west":["The studio tour visits the print shed.","The print shed permits only visitors with closed shoes."],"east":["The studio tour also includes the foundry.","Foundry access requires a face shield."]}}

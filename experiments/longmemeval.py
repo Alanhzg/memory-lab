@@ -18,12 +18,16 @@ from memory_lab.memory.store import ingest, authorized
 from memory_lab.retrieval.budget import select, validate
 from memory_lab.retrieval import facts as evidence
 from memory_lab.retrieval.rank import retrieve
+from memory_lab.retrieval.semantic import HYBRID_MODES, MODES as VECTOR_MODES, RRF_OFFSET, semantic_order
+from memory_lab.retrieval.session_recall import DIRECT_PREFIX, SESSION_DEPTH, second_pass
 from memory_lab.telemetry.events import Recorder, emit, protected, span
 from memory_lab.telemetry.files import digest, read_rows, source_digest, write_json, write_rows
 
 MODEL = "qwen3.5:4b-q4_K_M"
 BUDGETS = [256,512,1024,2048]
 STRATEGIES = ["fixed","dedup","gap"]
+SESSION_MODES = ("session", "session_guarded")
+RECALL_MODES = ("bm25", "hybrid", *SESSION_MODES, *VECTOR_MODES)
 STOP = set(("a an and are as at be been but by can could did do does for from had has have how i if in "
             "is it me my of on or our should that the their there they this to was were what when where "
             "which who why will with would you your").split())
@@ -58,9 +62,9 @@ def bm25(db, docs, words):
         db.execute("DROP TABLE temp.idx")
 
 
-def rank(db, task, *, hybrid=False):
+def authorized_history(db, task):
+    """One authorization and source-consistency check for both retrieval paths."""
     tid = task["task_id"]
-    words = terms(task["query"])
     scope = dict(user=tid,project="longmemeval")
     messages = {m["id"]:f"{s['date']} {m['role']}: {m['content']}" for s in task["sessions"]
                 for m in s["messages"]}
@@ -71,6 +75,20 @@ def rank(db, task, *, hybrid=False):
     if (len(docs) != len(records) or any(docs.get(r["id"]) != r["text"] for r in records)
             or len(messages) != sum(len(s["messages"]) for s in task["sessions"])):
         raise ValueError("Incomplete history")
+    return scope, docs, messages
+
+
+def rank(db, task, *, hybrid=False, session_search=None, vector_mode=None, vector_row=None, limit=10):
+    if limit != 10 and (vector_mode != 'hybrid_interleave' or limit not in (20, 50)):
+        raise ValueError('Only interleaved experiments support wider pools')
+    if vector_mode is not None and (vector_mode not in VECTOR_MODES or vector_row is None
+                                    or session_search or hybrid):
+        raise ValueError('Specify exactly one recall method with a matching snapshot')
+    if session_search is not None and session_search not in SESSION_MODES:
+        raise ValueError('Invalid session search')
+    tid = task['task_id']
+    words = terms(task['query'])
+    scope, docs, messages = authorized_history(db, task)
     start = perf_counter_ns()
     base,_ = retrieve(db,dict(scope,task_id=tid,query_terms=words),10)
     built = [(d["id"],d["score"]) for d in base["candidates"]]
@@ -82,16 +100,27 @@ def rank(db, task, *, hybrid=False):
         emit("retrieval.ranking",method=method,top=scored[:10],total=len(docs))
         start = perf_counter_ns()
     turns = bm25(db,[(k,v) for k,v in messages.items() if k.split(".")[0] in docs],words)
-    ids = [k for k, _ in turns[:10]]
-    if hybrid:
+    ids = [k for k, _ in turns]
+    history = [s for s in task['sessions'] if s['id'] in docs]
+    if hybrid or session_search or vector_mode in HYBRID_MODES:
         from memory_lab.retrieval.recall import rerank_messages
-        history = [s for s in task['sessions'] if s['id'] in docs]
         session_hits = list(zip(rankings[-1]['ids'], rankings[-1]['scores'], strict=True))
-        ids = rerank_messages(task['query'], history, session_hits, turns, limit=10)
-        if len(set(ids)) != len(ids) or len(ids) > 10 or not set(ids) <= messages.keys():
-            raise ValueError('Invalid candidate pool')
+        ids = rerank_messages(task['query'], history, session_hits, turns,
+                              limit=len(messages) if vector_mode else 10)
+    if session_search:
+        ids = second_pass(task['query'], history, session_hits, ids,
+                          lambda rows: bm25(db, rows, words), limit=10,
+                          guarded=session_search == 'session_guarded')
+    if vector_mode:
+        from experiments.lme_embeddings import checked_order
+        dense = checked_order(task, vector_row)
+        emit('retrieval.routes', method=vector_mode, lexical=ids[:10], dense=dense[:10])
+        ids = semantic_order(vector_mode, task['query'], history, ids, dense, limit=limit)
+    ids = ids[:limit]
+    if len(set(ids)) != len(ids) or not set(ids) <= messages.keys():
+        raise ValueError('Invalid candidate pool')
     emit('retrieval.messages', count=len(messages), top=turns[:10], selected=ids,
-         ranking='hybrid' if hybrid else 'bm25')
+         ranking=vector_mode or session_search or ('hybrid' if hybrid else 'bm25'))
     return rankings, [(k, 1, messages[k]) for k in ids]
 
 
@@ -189,12 +218,14 @@ def label_pool(api, task, pool, count, meta, *, optimized):
         return fact_labels(pool, groups)
 
 
-def run(path, *, server=None, model=None, tokenizer=None, optimized=False, recall=None):
+def run(path, *, server=None, model=None, tokenizer=None, optimized=False, recall=None, embeddings=None):
     if bool(server) != bool(model):
         raise ValueError("Specify both server and model")
-    if recall not in (None, 'bm25', 'hybrid'):
+    if recall is not None and recall not in RECALL_MODES:
         raise ValueError('Invalid recall method')
     recall = recall or ('hybrid' if optimized else 'bm25')
+    if (recall in VECTOR_MODES) != (embeddings is not None):
+        raise ValueError('Embedding rank snapshot required only for vector recall')
     strategies = STRATEGIES + (['gap_safe'] if optimized else [])
     model_name = model or MODEL
     tokenizer_name = tokenizer or MODEL
@@ -207,6 +238,8 @@ def run(path, *, server=None, model=None, tokenizer=None, optimized=False, recal
                   annotation='grounded' if optimized else 'legacy',
                   prompt=evidence.PROMPT if optimized else PROMPT,temperature=0,
                   preview_chars=evidence.PREVIEW if optimized else 600,pool=10)
+    if recall in SESSION_MODES:
+        config.update(session_depth=SESSION_DEPTH, direct_prefix=DIRECT_PREFIX)
     meta = dict(run_id=out.name,status="started",source_sha256=source_digest(),data_sha256=SHA,
                 config=config,model_calls=dict(write=0,query=0,background=0,retries=0))
     write_json(out/"manifest.json",meta)
@@ -214,7 +247,19 @@ def run(path, *, server=None, model=None, tokenizer=None, optimized=False, recal
     api = None
     try:
         tasks = prepare(path,out)
+        if recall in (*SESSION_MODES, *VECTOR_MODES):
+            frozen = Path('data/splits/longmemeval_s_dev30.json')
+            if json.loads(frozen.read_bytes()) != json.loads((out/'split.json').read_bytes()):
+                raise ValueError('Split differs from frozen dev30')
         meta["split_sha256"] = digest(out/"split.json")
+        orders = {}
+        if recall in VECTOR_MODES:
+            from experiments.lme_embeddings import load_orders
+            orders, index = load_orders(embeddings, json.loads((out/'split.json').read_bytes()))
+            meta['embedding_index'] = dict(run_id=index['run_id'], trace_sha256=index['trace_sha256'],
+                                           config=index['config'], shared_calls=index['embedding_calls'],
+                                           rrf_offset=None if recall in ('dense', 'hybrid_interleave') else RRF_OFFSET)
+            write_json(out/'manifest.json', meta)
         with Recorder(out) as recorder, closing(sqlite3.connect(out/"memory.sqlite")) as db:
             meta["trace_id"] = recorder.trace_id
             with offline_model(tokenizer_name) as (tok,sha):
@@ -227,7 +272,10 @@ def run(path, *, server=None, model=None, tokenizer=None, optimized=False, recal
                 for task in tasks:
                     tid = task["task_id"]
                     with span("query",task_id=tid,query=protected(task["query"])):
-                        rankings, pool = rank(db, task, hybrid=recall == 'hybrid')
+                        rankings, pool = rank(db, task, hybrid=recall == 'hybrid',
+                                              session_search=recall if recall in SESSION_MODES else None,
+                                              vector_mode=recall if recall in VECTOR_MODES else None,
+                                              vector_row=orders.get(tid))
                         traces.extend(rankings)
                         labels, fields = label_pool(api, task, pool, tok.count, meta, optimized=optimized)
                         count = lru_cache(maxsize=512)(tok.count)
@@ -265,7 +313,8 @@ if __name__=="__main__":
     parser.add_argument("--tokenizer",help="Ollama tag for local token counting only")
     parser.add_argument('--optimized', action='store_true',
                         help='Use grounded evidence groups, gap_safe and (by default) hybrid retrieval')
-    parser.add_argument('--recall', choices=['bm25', 'hybrid'], help='Override retrieval for isolated comparisons')
+    parser.add_argument('--recall', choices=RECALL_MODES, help='Override retrieval for isolated comparisons')
+    parser.add_argument('--embeddings', type=Path, help='Frozen local BGE rankings from experiments.lme_embeddings')
     args = parser.parse_args()
     run(args.path,server=args.server,model=args.model,tokenizer=args.tokenizer,
-        optimized=args.optimized, recall=args.recall)
+        optimized=args.optimized, recall=args.recall, embeddings=args.embeddings)

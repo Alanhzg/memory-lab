@@ -1,0 +1,15 @@
+{
+  "scope": "Post-selection review of partial necessary messages in the frozen English dev30. Evaluation only; offsets index the original body, end exclusive.",
+  "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "columns": ["task_id", "message_id", "version", "body_length", "ranges", "retained", "reason"],
+  "rows": [
+    ["D06", "s032.0001", 1, 1154, [[27,36]], false, "只保留主题词，没保留所问顾问姓名。"],
+    ["D09", "s025.0001", 1, 949, [[10,164]], false, "只有一般性介绍，缺所问视频标题与链接。"],
+    ["D09", "s025.0001", 1, 949, [[724,841]], false, "只有总体评价，不能定位所问视频。"],
+    ["D10", "s034.0001", 1, 2300, [[0,134]], false, "列了三处工厂的位置，未列所问工艺。"],
+    ["D10", "s034.0001", 1, 2300, [[260,284]], false, "只留下工厂标题，没有工艺内容。"],
+    ["D16", "s012.0000", 1, 244, [[0,95]], false, "只有慈善活动话题，未保留该场活动和日期。"],
+    ["D17", "s009.0006", 1, 601, [[184,344]], true, "保留消息日期、当天参观博物馆及与朋友同行；其他必要消息另计。"],
+    ["D21", "s017.0002", 1, 281, [[0,56]], false, "只问了一部剧名，漏掉当时待看清单的数量。"]
+  ]
+}

@@ -127,14 +127,21 @@ def gpu_status(pid, env):
 @contextmanager
 def offline_model(name):
     blob, model_digest = model_files(name)
+    flags = ['--reasoning', 'off', '-c', '4096', '-np', '1', '--fit', 'on']
+    with local_server(name, blob, flags) as api:
+        yield api, model_digest
+
+
+@contextmanager
+def local_server(name, blob, flags):
+    """Own one loopback-only, offline llama-server, including failed startups."""
     exe = Path(os.environ["LOCALAPPDATA"])/"Programs/Ollama/lib/ollama/llama-server.exe"
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     command = [str(exe), "-m", str(blob), "--offline", "--host", "127.0.0.1",
-               "--port", str(port), "--reasoning", "off", "-c", "4096", "-np", "1"]
+               "--port", str(port), *flags]
     env = runtime_env(exe)
-    command.extend(["--fit", "on"])
     proc = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
                             creationflags=subprocess.CREATE_NO_WINDOW)
     try:
@@ -153,7 +160,7 @@ def offline_model(name):
         api.runtime = gpu_status(proc.pid, env)
         emit("model.runtime", **api.runtime)
         try:
-            yield api, model_digest
+            yield api
         finally:
             emit("tokenizer.total", calls=api.tokenizer_calls, duration_ns=api.tokenizer_ns)
     finally:

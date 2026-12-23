@@ -13,7 +13,7 @@ def validate(pool, labels, fields):
             raise ValueError("Invalid semantic annotation")
 
 
-def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None):
+def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None, format_line=None):
     if k < 1 or budget < 0 or strategy not in ("fixed", "dedup", "gap", "gap_safe"):
         raise ValueError("Invalid selection config")
     chosen, groups, covered, texts = [], set(), set(), set()
@@ -40,7 +40,8 @@ def select(pool, labels, strategy, k, budget, count, *, layers=None, fields=None
             if by_gain and not gain:
                 decision["reason"] = "no_gain"
                 continue
-            line = f"[{rid}@v{version}] {text}"
+            line = (format_line(rid, version, text) if format_line is not None
+                    else f"[{rid}@v{version}] {text}")
             candidate = context + ("\n" if context else "") + line
             size = count(candidate)
             decision.update(tokens=size, delta=size-used)

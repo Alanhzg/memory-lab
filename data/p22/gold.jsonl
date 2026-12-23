@@ -1,0 +1,8 @@
+{"task_id":"studio","required":{"a":["“Seal the clay before you leave.”"]}}
+{"task_id":"harbor","required":{"b":["“Use Gate 8, not Gate 3.”"]}}
+{"task_id":"permit","required":{"a":["“Bicycles are not permitted, except folding bikes in bags.”"]}}
+{"task_id":"two-stops","required":{"a":["“Orchard Farm.”","“Summit Lodge.”"]}}
+{"task_id":"revision","required":{"a":["“Not Maple Room; use the Atrium.”"]}}
+{"task_id":"night","required":{"a":["“Meet under the west clock.”"],"b":["“Doors close at 8:45 pm.”"]}}
+{"task_id":"context","required":{"a":["“This applies only to the east workshop.”","“Do not lend power drills on Sunday.”"]}}
+{"task_id":"key","required":{"b":["“Do not hand the key to a visitor; place it in the blue lockbox.”"]}}

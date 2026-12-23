@@ -7,6 +7,7 @@ from pathlib import Path
 from string import Template
 
 from evaluation.longmemeval import SHA, sample, split_row
+from evaluation.p22_audit import reviewed_losses
 from memory_lab.telemetry.files import digest, read_rows, write_json
 
 NAMES = {"single-session-user": "用户事实", "single-session-assistant": "助手说过的话",
@@ -52,7 +53,16 @@ def render_case(task, gold, traces, scores, groups, reason, *, strategies=STRATE
     title = strategies[focus]
     body = {m["id"]: m["content"] for session in task["sessions"] for m in session["messages"]}
 
+    offsets = {r['id']:r for r in traces[focus].get('offsets', [])}
+    lost = set(scores[focus].get('lost_in_slice', []))
+
     def excerpt(mid):
+        if mid in offsets:
+            o = offsets[mid]
+            lo, hi = o['start'], o['end']
+            if lo != 0 or hi != len(body[mid]):
+                return (f'<small>实际选入 · v{o["version"]} · [{lo}, {hi})</small><br>'
+                        f'<span style="white-space:pre-wrap">{escape(body[mid][lo:hi])}</span>')
         text = " ".join(body[mid].split())
         return escape(text[:420]) + ("…" if len(text) > 420 else "")
 
@@ -64,6 +74,8 @@ def render_case(task, gold, traces, scores, groups, reason, *, strategies=STRATE
     for mid in gold["turns"]:
         label = "不在前十条里" if mid not in pool else (
             f"候选 {pool.index(mid)+1} · " + ("已选入" if mid in chosen else "未选入"))
+        if mid in lost:
+            label += ' · 仅命中来源，片段缺少关键信息'
         parts.append(f'<blockquote><b>{label}</b>　<code>{escape(mid)}</code><br>{excerpt(mid)}</blockquote>')
     if set(gold["sessions"]) - {key.split(".")[0] for key in gold["turns"]}:
         parts.append('<p>部分标准会话没有标出具体消息，消息级评分只核对已标注的消息。</p>')
@@ -104,6 +116,13 @@ def review(folder, path, budget=1024):
         raise ValueError("Evidence changed")
     traces = read_rows(folder/"trace.jsonl")
     scores = read_rows(folder/"scores.jsonl")
+    losses = reviewed_losses(folder, meta, traces, [g for _, g in pairs])
+    for score in scores:
+        if 'budget' in score:
+            lost = losses.get((score['task_id'], score['method'], score['budget']), set())
+            if lost:
+                score.update(all=False, lost_in_slice=sorted(lost),
+                             missing=sorted(set(score['missing']) | lost))
     events = read_rows(folder/"events.jsonl")
     facts = {e["task_id"]: e["data"]["facts"] for e in events if e["operation"] == "model.facts"}
     config = meta['config']
@@ -144,13 +163,30 @@ def review(folder, path, budget=1024):
     rows, total, sessions = tables(by_type, strategies)
     totals = sum(by_type.values(), Counter())
     template = Template(Path(__file__).with_suffix(".html").read_text("utf8"))
+    passage = meta.get('passages')
+    route = '消息从全量历史独立检索。'
+    if passage:
+        order = '精排取前十' if passage['reorder'] else '保留原顺序'
+        mode = '复核后的片段' if passage['excerpt'] else '整条消息'
+        route = f"双路交替取 {passage['depth']} 条，{order}，按{mode}统计。"
     page = template.substitute(
+        criterion=('前十按来源计，选材按片段复核结果计；遗漏包含截断导致的信息丢失。'
+                   if losses else '每类 5 题，只有全部标注消息都入选才算找齐。'),
+        display_note=('选中的截短片段按实际范围展示；其余为原消息预览，最多 420 字符。'
+                      if losses else '原文节选最多显示 420 个字符。'),
         model=escape(meta["config"]["model"]), run=escape(folder.name), budget=budget,
         n=len(pairs), gap=totals[focus], pool=totals['pool'], session=totals['session'],
         focus=strategies[focus], columns=len(strategies),
         headings=''.join(f'<th scope="col">{name}</th>' for name in strategies.values()),
-        ranking=('消息排名同时考虑消息、会话和相邻对话，未先过滤会话。'
-                 if config.get('recall') == 'hybrid' else '消息从全量历史独立检索。'),
+        ranking={'hybrid': '消息排名同时考虑消息、会话和相邻对话，未先过滤会话。',
+                 'dense': '按 BGE-small-en-v1.5 消息向量的余弦相似度排序。',
+                 'bm25_dense': '融合消息 BM25 与 BGE-small-en-v1.5 向量排名。',
+                 'hybrid_interleave': '原混合和 BGE-small-en-v1.5 两路轮流选取未重复消息。',
+                 'hybrid_dense': '融合原混合召回与 BGE-small-en-v1.5 向量排名。',
+                 'bm25_dense_layers': '融合 BM25、BGE-small-en-v1.5 与抽取式摘要及主题排名。',
+                 'session': '保留直搜前四条，从前十会话二次检索，交替补入候选。',
+                 'session_guarded': '保留直搜前四条，从前十会话二次检索，按相关性决定是否替换。'
+                 }.get(config.get('recall'), route),
         lost=misses["选材时遗漏"], absent=misses["候选未找齐"], rows=rows, total=total, sessions=sessions,
         categories="".join(f'<option>{escape(name)}</option>' for name in by_type),
         reasons="".join(f'<option>{name}</option>' for name in REASONS),

@@ -1,6 +1,48 @@
 # 跨会话交接
 
-**当前：P2 分层检索验证中。** 已完成 [三项优先优化与开发集对照](../reports/longmemeval-p0.md)，不等于完整分层架构正式验收。
+**当前：P2.3 保护前四与多段补证已完成开发对照。** 512 Token 原混合 21/30，尚未达到 24/30。保留默认路径，未验证生成质量或正式留出集。
+
+## 2026-12-23 P2.3 · 保留直搜候选、整条优先和多段补证
+
+[结果、复现命令、评分范围和容量诊断](../reports/longmemeval-p23.md)。在 `memory-lab` 下用 `.venv/Scripts/python.exe`，设置 PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1。
+
+- `-m experiments.p23 data/processed/longmemeval_s.json --route protected --index runs/20261223T020218Z-5b58c909 --snapshot runs/20261223T023903Z-695f2b14` → `runs/20261223T075202Z-7eba7d7a`。相同参数通过 `experiments.p23.run` 运行 `hybrid` → `runs/20261223T075406Z-ee03d7ab`，`rerank` → `runs/20261223T075526Z-e3ba705d`，`interleave` → `runs/20261223T075700Z-67de76ef`。每题每路共用一次标注，整条、单段补位、多段补位各跑 4 档预算，公开题 1,440 条轨迹。前四只保护进候选，不保证入选。
+- `-m evaluation.p23 <公开数据> <各运行目录> --snapshot runs/20261223T023903Z-695f2b14 --review reports/p23-review.json`。512 档保护版从直接精排 18/30 提至 20/30；原混合 21/30。三条历史路径的 360 组整条候选、入选及用量与旧轨迹一致。复核 8 组不同的截短必要消息，真实信息仅 1 组保留。全程没有依据评分结果训练检索器。
+- `-m experiments.p23 <数据目录> --route synthetic` 和 `-m evaluation.p23 <数据目录> <对应运行目录>`：`data/p23` → `runs/20261223T075335Z-e1552330`（整条 2/8、多段 7/8、16/17 处），`data/p23-cross` → `runs/20261223T075834Z-65caa991`（0/4 → 4/4，13/13 处），`data/p22` → `runs/20261223T075351Z-0a50e8d6`（6/8 → 8/8，11/11 处）。新增和回归样例分开计，不宣称盲测。共 60 条合成轨迹。7 组 140 次本机 Qwen3.5 4B 标注，无重试，独立重计 1,500 条实际上下文的 Token 与引文均符合预算。
+- `-m evaluation.p23_capacity runs/20261223T075406Z-ee03d7ab data/processed/longmemeval_s.json runs/20261223T023903Z-695f2b14 --budget 512`。事后枚举整条追加与重选：保留原选材且最多 4 个来源仍只能容纳 21 题；仅取消条数限制 22 题；只留必需整条最多 27 题。仅容量诊断，不是线上得分。
+- `-m pytest -q -p no:cacheprovider --tb=short`：223 项通过，另 16 个子测试通过。`-m memory_lab replay --fixtures data/fixtures --top-k 2` → `runs/20261223T082927Z-23a5f1be`，2/4；改为 `--top-k 4` → `runs/20261223T082927Z-9b7d4e48`，4/4。
+- 下一步：在独立材料上验证有条件重选，最多换出一条低价值证据。固定 512 Token、按题比较净增及退步；核查否定、更正与例外。保持留出 440 题隔离。
+
+## 2026-12-23 P2.2 · 多路粗召回、精排和逐字片段
+
+[七组报告、八题合成引语对照和复现命令](../reports/longmemeval-p22.md)。在 `memory-lab` 下使用 `.venv/Scripts/python.exe`，PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1。沿用开发题单、向量排名 `runs/20261223T020218Z-5b58c909`、原混合与双路交替的历史整条对照。未用留出题调参。
+
+- BGE 精排下载超时；改用 Jina Reranker v1 Tiny EN Q8_0（校验固定权重），`-m experiments.p22_rank data/processed/longmemeval_s.json runs/20261223T020218Z-5b58c909 data/processed/jina-reranker-v1-tiny-en-Q8_0.gguf` → `runs/20261223T023903Z-695f2b14`，5,301 对、677 批，共享 50 条候选的分数。
+- `experiments.p22.run(data,index,snapshot,depth=10/20/50,excerpt=False/True)` 各三组，另做 `depth=10,excerpt=True,reorder=False`。整条依次 `runs/20261223T024234Z-8a664517`、`runs/20261223T024357Z-d4117ed9`、`runs/20261223T024517Z-e99371ab`；片段依次 `runs/20261223T024800Z-ab9f96c1`、`runs/20261223T024905Z-c96e398a`、`runs/20261223T025005Z-e1b25515`；不重排片段 `runs/20261223T024655Z-ff46296b`。
+- `-m evaluation.p22_audit <数据> <精排目录> reports/p22-review.json <七组目录>`；重建逐条上下文并与哈希比对，`evaluation.lme_compare.compare_runs`、`evaluation.longmemeval_review.review(...,512)` 使用复核过的有效证据。3,360 条轨迹，Qwen3.5 4B 标注 211 次（含 1 次截断重试）。512 Token 整条分别 19、19、18；片段 14、13、14；不重排片段来源齐全 21、内容齐全 17。原混合 21/30。公开题只标来源，8 个截短必要片段为事后核查，不是官方评分。
+- `-m experiments.p22_quotes data/processed/jina-reranker-v1-tiny-en-Q8_0.gguf` → `runs/20261223T064935Z-fd826c62`。8 题共 11 处引语，512 Token 下整条保留 9 处、6 题全对；单片段保留 8 处、5 题全对。独立合成数据和标准分别放在 `data/p22/`，检索不读标准。
+- `-m pytest -p no:cacheprovider -q`：173 通过，另 16 个子测试通过。`-m memory_lab replay --fixtures data/fixtures --top-k 2` 结果 2/4（`runs/20261223T065438Z-ef290537`）；改为 `--top-k 4` 结果 4/4（`runs/20261223T065438Z-b32cf20e`）。
+- 下一步：优先对照有直搜保留位的精排，另用独立材料验证整条优先、超预算再截取并补充更正和限定范围的策略。保留旧路径，按证据实际内容评分。
+
+## 2026-12-23 P2.1 · BGE 向量召回与五组对照
+
+[对照结果与复现命令](../reports/longmemeval-embedding.md)。在 `memory-lab` 下用 `.venv/Scripts/python.exe`（PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1）。保留 12 月 21 日原混合基线 `runs/20261221T093657Z-7b8bd137` 和原 BM25 `runs/20261221T093820Z-1e7d9bc6`。
+
+- `-m experiments.lme_embeddings data/processed/longmemeval_s.json data/processed/bge-small-en-v1.5-f16.gguf` → `runs/20261223T020218Z-5b58c909`。本机 BGE-small-en-v1.5 F16；快照只存排名、指纹与统计，不保存原始向量。校验题单、来源和内容后复用；不需要额外服务。
+- 前四组用 `experiments.longmemeval.run(path, optimized=True, recall=route, embeddings=index)`，用 `evaluation.lme_compare.compare_runs` 和 `evaluation.longmemeval_review.review(..., 512)` 分别配对及复盘。`dense` → `runs/20261223T020828Z-45f74f84`；`bm25_dense` → `runs/20261223T020936Z-f8275a01`；`hybrid_dense` → `runs/20261223T021059Z-e4fd2045`；`bm25_dense_layers` → `runs/20261223T021211Z-b7bb89a4`。
+- 追加探索：`-m experiments.longmemeval data/processed/longmemeval_s.json --optimized --recall hybrid_interleave --embeddings runs/20261223T020218Z-5b58c909` → `runs/20261223T021738Z-e26e7c06`；`-m evaluation.lme_compare <原混合目录> <新目录>`、`-m evaluation.longmemeval_review <新目录> data/processed/longmemeval_s.json --budget 512`。
+- 纯向量前十找回原漏项 4 条、挤出原命中 5 条；交替组找回 2 条、挤出 1 条。按缺口＋兜底 512 档五组依次 17、18、20、15、20 题。150 次本机 Qwen3.5 4B 标注，2,400 条选材轨迹均未超预算。分层对照仅为抽取摘要与主题，不是完整 L1/L2。
+- `-m pytest -p no:cacheprovider -q`：117 项通过，另 16 个子测试通过。`-m memory_lab replay --fixtures data/fixtures --top-k 2` 为 2/4（`runs/20261223T022140Z-3a4509fb`），改为 `--top-k 4` 为 4/4（`runs/20261223T022140Z-4548af4a`）。
+- 下一步：独立合成样例上对照保留来源与版本的短证据片段和整条消息，固定 512 Token；同时核验引语及上下文完整性。不用留出题调参。
+
+## 2026-12-23 P2.1 · 会话二次检索与逐题得失
+
+[实验结果和复现](../reports/longmemeval-session.md)。在 `memory-lab` 下用 `.venv/Scripts/python.exe`（PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1），基线 `runs/20261221T093657Z-7b8bd137`。
+
+- `-m experiments.longmemeval data/processed/longmemeval_s.json --optimized --recall session` → `runs/20261223T013942Z-515c73e9`；改用 `--recall session_guarded` → `runs/20261223T014432Z-d376940d`。两组分别运行 `-m evaluation.lme_compare <基线目录> <实验目录>`、`-m evaluation.longmemeval_review <实验目录> data/processed/longmemeval_s.json --budget 512`。配对检查数据、题单、模型、预算和标注配置，保存 `paired.json` 和 `review.html`。
+- 30 道固定开发题，本机 Qwen3.5 4B，两组各 30 次标注、480 条选材轨迹，均未超预算。直接路径前四条不变。固定换入 90 条，找回 1 条必要消息、挤出 3 条；按需换入 41 条，找回 0 条、挤出 1 条。512 Token 补证＋兜底为 21/30、20/30，原方案 21/30。1,024 Token 两组均为 21/30，较基线多找齐 D25，非候选找回。未测最终回答。
+- `-m pytest -p no:cacheprovider -q`：94 项通过。`-m memory_lab replay --fixtures data/fixtures --top-k 2` 为 2/4（`runs/20261223T014649Z-ca3b5ad2`），改为 `--top-k 4` 为 4/4（`runs/20261223T014650Z-4ff6ef6e`）。
+- 下一步：独立样例验证词项与语义召回的互补性，先查新增必要消息，再比较同预算选材。保留 440 题不调参。
 
 ## 2026-12-21 LongMemEval_S · 混合召回、固定排序兜底、原文核对
 

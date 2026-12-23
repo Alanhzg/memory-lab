@@ -1,5 +1,13 @@
 # Memory Lab · 个人助手记忆实验
 
+[12 月 23 日 P2.3 保护前四与多段补证](reports/longmemeval-p23.md) · 512 Token 主对照仍用原混合检索。含实验复现、合成压力题、容量诊断和逐段核查。
+
+[12 月 23 日 P2.2 精排、原文片段与引语保真复测](reports/longmemeval-p22.md) · [测试汇总](reports/summary.md) · 新路径独立运行，未替换原混合检索。
+
+[12 月 23 日 P2.1 本地向量召回、融合与分层对照](reports/longmemeval-embedding.md) · 512 Token 保留原混合检索；向量路径须显式指定，不影响原有命令。
+
+[12 月 23 日 P2.1 会话二次检索对照与复现](reports/longmemeval-session.md)
+
 [12 月 21 日优化复测与复现命令](reports/longmemeval-p0.md) · [测试汇总](reports/summary.md)
 
 [LongMemEval_S 首轮公开数据测试 · 30 题结果和复现](reports/longmemeval-dev30.md)
