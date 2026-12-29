@@ -1,0 +1,8 @@
+{"task_id":"p25_01","requirements":[["a.0","f.0"],["b.0"],["c.0"],["d.0"]]}
+{"task_id":"p25_02","requirements":[["a.0","c.0"],["b.0"],["j.0"]]}
+{"task_id":"p25_03","requirements":[["a.0"],["b.0"],["c.0"],["e.0"]]}
+{"task_id":"p25_04","requirements":[["a.0"],["b.0"],["c.0","h.0"]]}
+{"task_id":"p25_05","requirements":[["a.0","h.0"],["b.0"],["c.0"],["d.0"]]}
+{"task_id":"p25_06","requirements":[["a.0"],["b.0","d.0"],["h.0"]]}
+{"task_id":"p25_07","requirements":[["a.0"],["b.0"],["c.0"],["k.0"]]}
+{"task_id":"p25_08","requirements":[["a.0"],["b.0","d.0"],["c.0"]]}

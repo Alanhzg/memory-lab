@@ -1,6 +1,26 @@
 # 跨会话交接
 
-**当前：P2.3 保护前四与多段补证已完成开发对照。** 512 Token 原混合 21/30，尚未达到 24/30。保留默认路径，未验证生成质量或正式留出集。
+**最新：P2.5 按需复核已完成。** 推荐 `legacy_gated`：公开开发题22/30，复核12/30道，总调用42次，相比每题强制复核少60%的复核请求。原混合检索仍保持默认，不宣称泛化提升。
+
+## 2026-12-29 P2.5 · 按需复核和调用成本
+
+[结果与复现](../reports/longmemeval-p24.md)。新增纯规则 review filter：预算可行性、候选会话多样性、问题词增益和重复文本过滤均在模型调用前执行；selector 仍负责最终保护和 Token 核验。
+
+- 30 道公开题同一初选、同一候选、同一 Qwen3.5 4B。每个策略各30次初选，复核请求：legacy 30、fit/diverse 22、gated 14、legacy_gated 12；总模型调用：60、52、52、44、42。真实事件归因通过 `model.call.start`、`reselect.call.start`、`model.http` 对账，非估算。
+- 公开找齐：legacy 22/30、fit 22/30、diverse 21/30、gated 21/30、legacy_gated 22/30。`legacy_gated` 与 legacy 逐题初选和最终上下文一致，未造成额外退步。
+- 独立 p25 合成集：8题、28个要求，legacy 4/8；fit/diverse/gated/legacy_gated 均为8/8，未与公开题合并分母。输入指纹和复现目录保留；样本很小，不宣称泛化。
+- `pytest -q -p no:cacheprovider --tb=short`：299项通过，另16个子测试通过。两档最小回放仍为2/4和4/4。
+- 下一步：保留 legacy_gated 作为可选“深度复核”路径，另用更大的独立集验证门控漏检率，不改默认原混合检索。
+
+## 2026-12-23 P2.4 · 只追加、指定换出、条件回退及词项保护
+
+[结果、成本、单换容量和复现](../reports/longmemeval-p24.md)。先在本地 main 提交 P2.1–P2.3 快照 `09d861f`。本轮在 `memory-lab` 用 `.venv/Scripts/python.exe`，PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1。新增 `experiments.p24`、`memory_lab.retrieval.reselect`、`evaluation.p24`，运行时不读 gold，评分侧另算可行上限。
+
+- 主实验：`-m experiments.p24 data/p24` → `runs/20261223T090345Z-fcbbfe0a`；`-m experiments.p24 data/processed/longmemeval_s.json --index runs/20261223T020218Z-5b58c909 --snapshot runs/20261223T023903Z-695f2b14` → `runs/20261223T090417Z-e42b47d4`。本机 Qwen3.5 4B，每题一次初选标注、一次复核。严格组与弱项回退在主预算均未换出。另有早期 10 题合成预检 20 次调用，不计入正式组。
+- 探索组：以上命令分别追加 `--replay <对应主实验目录>` → 合成 `runs/20261223T091351Z-45d3d305`、公开 `runs/20261223T091356Z-13664414`。首次回放因新增字段不匹配被拦，未请求模型；仅兼容原四组配置后重放成功。两次成功回放没有新增生成调用，原四组 160 条轨迹逐条对齐。合成 5/10 → 6/10，公开 21/30 → 22/30，必要消息 36/54 → 37/54。D29 找齐，D28 换出但不增分，未观察到退步；仅本批开发题。
+- 次要预算：公开实验追加 `--budgets 256 1024 2048` → `runs/20261223T092020Z-4857d678`。每个正式目录执行 `-m evaluation.p24 <相应输入> <目录>`，真实分词器复算预算，记录 `scores.jsonl`、`metrics.json`、`failures.jsonl`、`audit.json` 和 `capacity.json`。四档共 600 条公开策略记录、50 条合成记录（不重复计算共用的四组）。本轮模型请求正式 200 次（主实验 80；三档 120），另计预检 20 次，无重试。公开主对照额外复核 P95 3.95 秒，未测线上费用或完整回答。
+- 工程回归：`-m pytest -q -p no:cacheprovider --tb=short` 272 项通过，另 16 个子测试通过。`-m memory_lab replay --fixtures data/fixtures --top-k 2` → `runs/20261223T092900Z-6b46b453`，2/4；`--top-k 4` → `runs/20261223T092900Z-fad1e41f`，4/4。
+- 下一步：固定 12 个送审位，独立比较现有排序与按可行替换成本、来源多样性筛选的候选生成；同时测按需复核能否降低调用。保持 440 道留出题隔离，不依据逐题反馈拟合。
 
 ## 2026-12-23 P2.3 · 保留直搜候选、整条优先和多段补证
 

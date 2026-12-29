@@ -1,5 +1,7 @@
 # Memory Lab · 个人助手记忆实验
 
+[12 月 29 日 P2.5 按需复核与调用成本对照](reports/longmemeval-p24.md) · P2.4 单次证据重选与复现 · [测试汇总](reports/summary.md) · 只在实验入口启用，原检索保持不变。
+
 [12 月 23 日 P2.3 保护前四与多段补证](reports/longmemeval-p23.md) · 512 Token 主对照仍用原混合检索。含实验复现、合成压力题、容量诊断和逐段核查。
 
 [12 月 23 日 P2.2 精排、原文片段与引语保真复测](reports/longmemeval-p22.md) · [测试汇总](reports/summary.md) · 新路径独立运行，未替换原混合检索。
